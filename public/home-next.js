@@ -62,6 +62,7 @@
 
   var locale = localStorage.getItem('mokidown-home-locale') || (navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en');
 
+  /** 按官网语言查找界面译文。 */
   function translate(localeName) {
     var dict = localeName === 'en' ? EN : ZH;
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -82,6 +83,7 @@
     root.lang = localeName === 'en' ? 'en' : 'zh-CN';
   }
 
+  /** 应用新语言并同步演示和语言按钮。 */
   function setLocale(next) {
     locale = next;
     localStorage.setItem('mokidown-home-locale', next);
@@ -93,6 +95,7 @@
     window.dispatchEvent(new CustomEvent('moki:locale', { detail: next }));
   }
 
+  /** 向嵌入的编辑器发送页面语言。 */
   function postLocale(next) {
     try {
       frame && frame.contentWindow
@@ -104,6 +107,7 @@
   }
 
   var languageButton = document.getElementById('language-toggle');
+  /** 按语言状态刷新切换按钮。 */
   function applyLocaleButton() {
     if (!languageButton) return;
     languageButton.dataset.locale = locale;
@@ -131,6 +135,7 @@
   var pendingTheme = null;
   var messageThemeBridge = false;
   var appThemeObserver;
+  /** 将官网的当前主题传给嵌入应用。 */
   function postTheme(next) {
     try {
       if (frame && frame.contentWindow) {
@@ -142,6 +147,7 @@
     }
   }
 
+  /** 让嵌入的演示界面跟随官网配色。 */
   function syncAppToPageTheme() {
     postTheme(root.dataset.theme || 'light');
     // Set a target theme. Clicking the iframe toggle also starts an asynchronous
@@ -171,6 +177,7 @@
     syncAppToPageTheme();
   });
 
+  /** 监听应用主题变化以维护内外页面外观一致。 */
   function watchAppTheme() {
     try {
       var doc = frame && frame.contentDocument;

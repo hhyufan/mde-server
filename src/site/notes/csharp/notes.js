@@ -25,12 +25,14 @@
   };
 
   // ── Markdown (dependency-free subset matching the editor's structure) ────
+  /** 转义笔记内容中的 HTML 特殊字符。 */
   const escapeHtml = (value) => String(value)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
+  /** 渲染笔记中的行内 Markdown。 */
   const inline = (text) => escapeHtml(text)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
@@ -44,6 +46,7 @@
     xml: '',
   };
 
+  /** 为笔记代码示例生成语法着色片段。 */
   const highlightCode = (code, lang) => {
     const source = escapeHtml(code);
     const words = CODE_KEYWORDS[lang] || '';
@@ -54,6 +57,7 @@
       .replace(words ? new RegExp(`\\b(${words})\\b`, "g") : /$^/, '<span class="tok-keyword">$1</span>');
   };
 
+  /** 将笔记源文解析成可阅读的正文。 */
   const renderMarkdown = (markdown) => {
     const lines = String(markdown).replace(/\r\n/g, '\n').split('\n');
     const html = [];
@@ -64,12 +68,15 @@
     let codeLang = '';
     let inQuote = false;
 
+    /** 输出积累的段落并清空文本缓冲。 */
     const flush = () => {
       if (!paragraph.length) return;
       html.push(`<p>${inline(paragraph.join(' '))}</p>`);
       paragraph = [];
     };
+    /** 结束已打开的列表容器。 */
     const closeList = () => { if (list) { html.push(`</${list}>`); list = null; } };
+    /** 结束当前引用区块。 */
     const closeQuote = () => { if (inQuote) { html.push('</blockquote>'); inQuote = false; } };
 
     for (const line of lines) {
@@ -125,6 +132,7 @@
         while (cursor < lines.length && /^\|.*\|$/.test(lines[cursor])) { rows.push(lines[cursor]); cursor += 1; }
         if (rows.length >= 2) {
           flush();
+          /** 把表格行拆为单元格文本。 */
           const cells = (row) => row.slice(1, -1).split('|').map((cell) => cell.trim());
           html.push('<table><thead><tr>');
           for (const cell of cells(rows[0])) html.push(`<th>${inline(cell)}</th>`);
@@ -163,6 +171,7 @@
   const themeBtn = document.getElementById('theme-toggle');
 
   // ── Theme ────────────────────────────────────────────────────────────────
+  /** 应用阅读器主题并更新切换按钮。 */
   const setTheme = (theme) => {
     document.documentElement.dataset.theme = theme;
     themeBtn?.setAttribute('aria-pressed', String(theme === 'dark'));
@@ -175,28 +184,34 @@
   });
 
   // ── Tree ────────────────────────────────────────────────────────────────
+  /** 递归统计笔记树的节点数量。 */
   const countNodes = (nodes) => nodes.reduce((sum, node) => sum + 1 + countNodes(node.children || []), 0);
 
   let treeViewer = null;
   let markdownViewer = null;
 
+  /** 按笔记层级生成树形控件数据。 */
   const buildNodes = (nodes, parentKey = "") => nodes.map((node) => {
     const key = parentKey ? `${parentKey}/${node.title}` : node.title;
     return { key, title: node.title, jump: node.jump || null, children: buildNodes(node.children || [], key) };
   });
 
+  /** 挂载笔记树并同步展开与选中项。 */
   const renderTree = (tree) => {
     countEl.textContent = String(countNodes(tree));
     const viewer = window.MokiNotesViewer;
     if (!viewer) return;
     if (treeViewer) treeViewer.unmount();
     treeViewer = viewer.mountTree(treeEl, buildNodes(tree), [...state.expanded], {
+      /** 记录目录节点展开状态。 */
       onExpand: (keys) => { state.expanded = new Set(keys); },
+      /** 根据选择的树节点打开笔记或定位章节。 */
       onSelect: (node) => jumpToNode(node),
     });
   };
 
   // Outline titles may contain inline code (`global.json`); render it as a chip.
+  /** 为目录节点渲染标题与标记。 */
   const renderTitle = (element, title) => {
     for (const part of String(title).split(/(`[^`]+`)/g)) {
       if (!part) continue;
@@ -211,8 +226,10 @@
   };
 
   // Keys are text based: the API does not expose line numbers.
+  /** 生成可在树中稳定定位笔记的键。 */
   const nodeKey = (node) => `${node.title}@${node.level}@${(node.children || []).length}`;
 
+  /** 将阅读位置移至选中节点对应的正文。 */
   const jumpToNode = (node) => {
     // Tree nodes arrive either as API nodes (jump) or editor tree nodes
     // (jumpLanguage/jumpIndex).
@@ -229,6 +246,7 @@
   };
 
   // ── Notes ───────────────────────────────────────────────────────────────
+  /** 同步阅读器外围控件与当前笔记状态。 */
   const syncChrome = () => {
     positionEl.textContent = state.notes.length ? `${state.index + 1} / ${state.notes.length}` : '–';
     prevBtn.disabled = state.index <= 0;
@@ -241,6 +259,7 @@
   const TREE_SCALE_KEY = 'mokidown-notes-tree-scale';
   const CONTENT_SCALE_KEY = 'mokidown-notes-content-scale';
 
+  /** 把字号比例应用到阅读区域。 */
   const applyScale = () => {
     const mode = state.zoomMode || 'unified';
     const unified = Math.min(2, Math.max(0.7, state.scale));
@@ -258,6 +277,7 @@
     }
   };
 
+  /** 载入目标笔记并更新正文和目录选中状态。 */
   const loadNote = async (index) => {
     const entry = state.notes[index];
     if (!entry) return;
@@ -281,6 +301,7 @@
     }
   };
 
+  /** 按指定步长切换相邻笔记。 */
   const step = (delta) => {
     const next = state.index + delta;
     if (next >= 0 && next < state.notes.length) loadNote(next);
@@ -288,7 +309,9 @@
 
   prevBtn.addEventListener('click', () => step(-1));
   nextBtn.addEventListener('click', () => step(1));
+  /** 限制缩放值以保证内容可读。 */
   const clampScale = (value) => Math.min(2, Math.max(0.7, Math.round(value * 100) / 100));
+  /** 按方向调整当前缩放比例。 */
   const stepZoom = (delta) => {
     if (state.zoomMode === 'separate') {
       state.treeScale = clampScale((state.treeScale || 1) + delta);
@@ -306,6 +329,7 @@
   const treeZoomOut = document.getElementById('notes-tree-zoom-out');
   const treeZoomIn = document.getElementById('notes-tree-zoom-in');
   const treeZoomLabel = document.getElementById('notes-tree-zoom-label');
+  /** 逐级调整笔记树的缩放。 */
   const stepTreeZoom = (delta) => {
     if (state.zoomMode === 'separate') {
       state.treeScale = clampScale((state.treeScale || 1) + delta);
@@ -317,6 +341,7 @@
     applyScale();
     if (typeof applyZoomUI === "function") applyZoomUI();
   };
+  /** 逐级调整正文区域的缩放。 */
   const stepContentZoom = (delta) => {
     if (state.zoomMode === 'separate') {
       state.contentScale = clampScale((state.contentScale || 1) + delta);
@@ -337,6 +362,7 @@
   const resizerEl = document.getElementById('notes-resizer');
   const sidebarEl = document.getElementById('notes-sidebar');
   const WIDTH_KEY = 'mokidown-notes-csharp-sidebar';
+  /** 在可用宽度内更新目录栏大小。 */
   const applyWidth = (width) => {
     const limit = Math.max(360, Math.min(window.innerWidth * 0.5, window.innerWidth - 320));
     const clamped = Math.round(Math.max(220, Math.min(limit, width)));
@@ -356,6 +382,7 @@
     if (!dragging) return;
     applyWidth(dragging.width + event.clientX - dragging.x);
   });
+  /** 结束目录宽度调整并清理拖动监听。 */
   const endDrag = () => { dragging = null; resizerEl.classList.remove('is-dragging'); };
   resizerEl.addEventListener('pointerup', endDrag);
   resizerEl.addEventListener('pointercancel', endDrag);
@@ -364,6 +391,7 @@
 
   const expandAllBtn = document.getElementById('notes-expand-all');
   const collapseAllBtn = document.getElementById('notes-collapse-all');
+  /** 递归收集目录键以批量调整展开状态。 */
   const collectKeys = (nodes, out = []) => { for (const node of nodes) { if (node.children?.length) { out.push(nodeKey(node)); collectKeys(node.children, out); } } return out; };
   expandAllBtn?.addEventListener('click', () => { state.expanded = new Set(collectKeys(state.note?.tree || [])); renderTree(state.note?.tree || []); });
   collapseAllBtn?.addEventListener('click', () => { state.expanded = new Set(); renderTree(state.note?.tree || []); });
@@ -372,6 +400,7 @@
   // ── Zoom gestures ───────────────────────────────────────────────────────
   let pinchStart = 0;
   let pinchBase = 1;
+  /** 计算双指触点间距用于缩放手势。 */
   const distance = (touches) => Math.hypot(
     touches[0].clientX - touches[1].clientX,
     touches[0].clientY - touches[1].clientY,
@@ -433,6 +462,7 @@
   const BG_ENABLED_KEY = 'mokidown-notes-bg-enabled';
   const BG_LIGHT_KEY = 'mokidown-notes-bg-light';
   const BG_DARK_KEY = 'mokidown-notes-bg-dark';
+  /** 同步阅读区的壁纸与外观偏好。 */
   const applyAppearance = () => {
     const enabled = localStorage.getItem(BG_ENABLED_KEY) !== '0';
     const image = localStorage.getItem(BG_KEY) || '';
@@ -454,6 +484,7 @@
     if (!file) return;
     if (file.size > 3 * 1024 * 1024) { window.alert('图片太大，请选择 3MB 以内的图片'); return; }
     const reader = new FileReader();
+    /** 把已读取的本地图片应用为阅读背景。 */
     reader.onload = () => {
       try { localStorage.setItem(BG_KEY, String(reader.result)); localStorage.setItem(BG_ENABLED_KEY, '1'); } catch { window.alert('浏览器存储空间不足，无法保存背景图'); }
       applyAppearance();
@@ -468,6 +499,7 @@
   const zoomModeSelect = document.getElementById('notes-zoom-mode');
   const treeScaleRange = document.getElementById('notes-tree-scale');
   const contentScaleRange = document.getElementById('notes-content-scale');
+  /** 根据当前缩放刷新控件数值和可用状态。 */
   const applyZoomUI = () => {
     if (zoomModeSelect) zoomModeSelect.value = state.zoomMode || 'unified';
     if (treeScaleRange) treeScaleRange.value = String(Math.round((state.treeScale || 1) * 100));

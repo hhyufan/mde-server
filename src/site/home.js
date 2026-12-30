@@ -58,8 +58,10 @@
   })();
   if (!['zh', 'en'].includes(currentLocale)) currentLocale = 'zh';
 
+  /** 在中英文映射间转换首页固定文案。 */
   const localize = (value) => currentLocale === 'en' ? (staticEnglish[value] || value) : (englishToChinese.get(value) || value);
 
+  /** 翻译页面现有的文本和控件提示。 */
   function translateDom() {
     document.documentElement.lang = currentLocale === 'zh' ? 'zh-CN' : 'en';
     document.title = currentLocale === 'zh' ? 'MokiDown · 专注写作，清晰表达' : 'MokiDown · Focused writing, clearly expressed';
@@ -90,6 +92,7 @@
     }
   }
 
+  /** 切换首页语言并刷新演示数据。 */
   function setLocale(nextLocale) {
     currentLocale = nextLocale;
     try { localStorage.setItem('mokidown-home-locale', currentLocale); } catch { /* Locale persistence is optional. */ }
@@ -198,6 +201,7 @@
   const chineseDemoDocuments = Object.fromEntries(Object.entries(documents).map(([key, value]) => [key, { ...value }]));
   let demoDocumentLocale = 'zh';
 
+  /** 把当前语言同步到演示文档。 */
   function syncDemoDocumentLocale(nextLocale) {
     if (nextLocale === demoDocumentLocale) return false;
     const previousCatalog = demoDocumentLocale === 'en' ? englishDemoDocuments : chineseDemoDocuments;
@@ -239,6 +243,7 @@
   const toast = document.querySelector('#toast');
   const scrollCue = document.querySelector('#scroll-cue');
 
+  /** 根据页面滚动位置调整下滑指示。 */
   const updateScrollCue = () => {
     const hidden = window.scrollY > 16;
     scrollCue?.classList.toggle('is-hidden', hidden);
@@ -289,6 +294,7 @@
   const storyMarkdownIcon = '<svg class="story-md-icon" viewBox="0 0 32 32" aria-hidden="true"><path fill="#42a5f5" d="m14 10-4 3.5L6 10H4v12h4v-6l2 2 2-2v6h4V10zm12 6v-6h-4v6h-4l6 8 6-8z"/></svg>';
   const storyJavascriptIcon = '<svg class="story-code-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="#ffca28" d="M2 2v12h12V2zm6 6h1v4a1.003 1.003 0 0 1-1 1H7a1.003 1.003 0 0 1-1-1v-1h1v1h1zm3 0h2v1h-2v1h1a1.003 1.003 0 0 1 1 1v1a1.003 1.003 0 0 1-1 1h-2v-1h2v-1h-1a1.003 1.003 0 0 1-1-1V9a1.003 1.003 0 0 1 1-1"/></svg>';
   const storyReactIcon = '<svg class="story-code-icon" viewBox="0 0 32 32" aria-hidden="true"><path fill="#00bcd4" d="M16 12c7.444 0 12 2.59 12 4s-4.556 4-12 4-12-2.59-12-4 4.556-4 12-4m0-2c-7.732 0-14 2.686-14 6s6.268 6 14 6 14-2.686 14-6-6.268-6-14-6"/><path fill="#00bcd4" d="M16 14a2 2 0 1 0 2 2 2 2 0 0 0-2-2"/><path fill="#00bcd4" d="M10.458 5.507c2.017 0 5.937 3.177 9.006 8.493 3.722 6.447 3.757 11.687 2.536 12.392a.9.9 0 0 1-.457.1c-2.017 0-5.938-3.176-9.007-8.492C8.814 11.553 8.779 6.313 10 5.608a.9.9 0 0 1 .458-.1m-.001-2A2.87 2.87 0 0 0 9 3.875C6.13 5.532 6.938 12.304 10.804 19c3.284 5.69 7.72 9.493 10.74 9.493A2.87 2.87 0 0 0 23 28.124c2.87-1.656 2.062-8.428-1.804-15.124-3.284-5.69-7.72-9.493-10.74-9.493Z"/><path fill="#00bcd4" d="M21.543 5.507a.9.9 0 0 1 .457.1c1.221.706 1.186 5.946-2.536 12.393-3.07 5.316-6.99 8.493-9.007 8.493a.9.9 0 0 1-.457-.1C8.779 25.686 8.814 20.446 12.536 14c3.07-5.316 6.99-8.493 9.007-8.493m0-2c-3.02 0-7.455 3.804-10.74 9.493C6.939 19.696 6.13 26.468 9 28.124a2.87 2.87 0 0 0 1.457.369c3.02 0 7.455-3.804 10.74-9.493C25.061 12.304 25.87 5.532 23 3.876a2.87 2.87 0 0 0-1.457-.369"/></svg>';
+  /** 为演示目录的文件选择类型图标。 */
   const storyFileIcon = (fileName) => fileName.endsWith('.jsx') ? storyReactIcon : fileName.endsWith('.js') ? storyJavascriptIcon : storyMarkdownIcon;
   const storyRecentList = document.querySelector('.story-recent-list');
   if (storyRecentList) storyRecentList.innerHTML = [
@@ -300,6 +306,7 @@
   let storyFolderHistory = [''];
   let storyFolderHistoryIndex = 0;
 
+  /** 切换故事演示中当前浏览的文件夹。 */
   function navigateStoryFolder(nextFolder, record = true) {
     const target = Object.hasOwn(storyFolderContents, nextFolder) ? nextFolder : '';
     if (record && target !== storyFolder) {
@@ -310,6 +317,7 @@
     renderStoryFolder(target);
   }
 
+  /** 按当前路径重新绘制故事演示文件列表。 */
   function renderStoryFolder(nextFolder = '') {
     if (!storyFileTree || !storyFolderBreadcrumb) return;
     storyFolder = Object.hasOwn(storyFolderContents, nextFolder) ? nextFolder : '';
@@ -384,6 +392,7 @@
     storySplitSource.insertAdjacentHTML('afterend', '<button class="split-mini__divider" type="button" aria-label="拖动调整分栏"><i></i></button>');
   }
   const storySplitDivider = storySplit?.querySelector('.split-mini__divider');
+  /** 在布局范围内更新故事演示的分隔位置。 */
   const setStorySplit = (percentage) => storySplit?.style.setProperty('--story-split', `${Math.min(72, Math.max(28, percentage))}%`);
   storySplitDivider?.addEventListener('pointerdown', (event) => {
     storySplitDivider.setPointerCapture(event.pointerId);
@@ -394,6 +403,7 @@
     const bounds = storySplit.getBoundingClientRect();
     setStorySplit(((event.clientX - bounds.left) / bounds.width) * 100);
   });
+  /** 结束分栏拖动并移除指针监听。 */
   const stopStorySplitDrag = (event) => {
     if (storySplitDivider?.hasPointerCapture(event.pointerId)) storySplitDivider.releasePointerCapture(event.pointerId);
     storySplitDivider?.classList.remove('dragging');
@@ -410,6 +420,7 @@
   const storyOutlineList = document.querySelector('.story-outline-list');
   const storyRootToggle = document.querySelector('[data-story-outline-toggle=""]');
   const storyWorkspaceToggle = document.querySelector('[data-story-outline-toggle="workspace"]');
+  /** 同步演示大纲的折叠状态和控件外观。 */
   const setStoryOutlineCollapsed = (scope, collapsed) => {
     const root = scope === 'root';
     storyOutlineList.classList.toggle(root ? 'root-collapsed' : 'workspace-collapsed', collapsed);
@@ -439,11 +450,13 @@
   let outlineAnimationTimer = 0;
   let editorThemeTransitioning = false;
 
+  /** 切换模拟编辑器的侧栏可见性。 */
   function setSidebarHidden(hidden) {
     sidebar.classList.toggle('hidden', hidden);
     frame.classList.toggle('sidebar-open', mobileMedia.matches && !hidden);
   }
 
+  /** 按视口宽度调整演示工作区布局。 */
   function syncResponsiveDemo(isMobile) {
     setSidebarHidden(isMobile);
     frame.classList.toggle('mobile-layout', isMobile);
@@ -458,6 +471,7 @@
     if (!isMobile && documentLanguage() === 'markdown' && viewMode !== markdownViewMode) updateViewMode(markdownViewMode, false);
   }
 
+  /** 转义用户内容中的 HTML 特殊字符。 */
   const escapeHtml = (value) => String(value)
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
@@ -470,6 +484,7 @@
   const kotlinFileSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="mde-kotlin-gradient" x1="1.725" x2="22.185" y1="22.67" y2="1.982" gradientTransform="translate(1.306 1.129)scale(.89324)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7c4dff"/><stop offset=".5" stop-color="#d500f9"/><stop offset="1" stop-color="#ef5350"/></linearGradient></defs><path fill="url(#mde-kotlin-gradient)" d="M2.975 2.976v18.048h18.05v-.03l-4.478-4.511-4.48-4.515 4.48-4.515 4.443-4.477z"/></svg>';
   const rustFileSvg = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ff7043" d="m30 12-4-2V6h-4l-2-4-4 2-4-2-2 4H6v4l-4 2 2 4-2 4 4 2v4h4l2 4 4-2 4 2 2-4h4v-4l4-2-2-4ZM6 16a9.9 9.9 0 0 1 .842-4H10v8H6.842A9.9 9.9 0 0 1 6 16m10 10a9.98 9.98 0 0 1-7.978-4H16v-2h-2v-2h4c.819.819.297 2.308 1.179 3.37a1.89 1.89 0 0 0 1.46.63h3.34A9.98 9.98 0 0 1 16 26m-2-12v-2h4a1 1 0 0 1 0 2Zm11.158 6H24a2.006 2.006 0 0 1-2-2 2 2 0 0 0-2-2 3 3 0 0 0 3-3q0-.08-.004-.161A3.115 3.115 0 0 0 19.83 10H8.022a9.986 9.986 0 0 1 17.136 10"/></svg>';
   const reactFileSvg = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#00bcd4" d="M16 12c7.444 0 12 2.59 12 4s-4.556 4-12 4-12-2.59-12-4 4.556-4 12-4m0-2c-7.732 0-14 2.686-14 6s6.268 6 14 6 14-2.686 14-6-6.268-6-14-6"/><path fill="#00bcd4" d="M16 14a2 2 0 1 0 2 2 2 2 0 0 0-2-2"/><path fill="#00bcd4" d="M10.458 5.507c2.017 0 5.937 3.177 9.006 8.493 3.722 6.447 3.757 11.687 2.536 12.392a.9.9 0 0 1-.457.1c-2.017 0-5.938-3.176-9.007-8.492C8.814 11.553 8.779 6.313 10 5.608a.9.9 0 0 1 .458-.1m-.001-2A2.87 2.87 0 0 0 9 3.875C6.13 5.532 6.938 12.304 10.804 19c3.284 5.69 7.72 9.493 10.74 9.493A2.87 2.87 0 0 0 23 28.124c2.87-1.656 2.062-8.428-1.804-15.124-3.284-5.69-7.72-9.493-10.74-9.493Z"/><path fill="#00bcd4" d="M21.543 5.507a.9.9 0 0 1 .457.1c1.221.706 1.186 5.946-2.536 12.393-3.07 5.316-6.99 8.493-9.007 8.493a.9.9 0 0 1-.457-.1C8.779 25.686 8.814 20.446 12.536 14c3.07-5.316 6.99-8.493 9.007-8.493m0-2c-3.02 0-7.455 3.804-10.74 9.493C6.939 19.696 6.13 26.468 9 28.124a2.87 2.87 0 0 0 1.457.369c3.02 0 7.455-3.804 10.74-9.493C25.061 12.304 25.87 5.532 23 3.876a2.87 2.87 0 0 0-1.457-.369"/></svg>';
+  /** 按文件扩展名选择演示编辑器的文件图标。 */
   function fileIconForName(fileName, wrapperClass = 'file-icon') {
     const lowerName = String(fileName).toLowerCase();
     const svg = lowerName.endsWith('.jsx') || lowerName.endsWith('.tsx') ? reactFileSvg
@@ -493,6 +508,7 @@
   };
   const codeConstants = new Set(['true', 'false', 'null', 'undefined', 'NaN', 'Infinity', 'this']);
 
+  /** 确定演示文档使用的高亮语言。 */
   function documentLanguage(key = currentDocument) {
     const name = documents[key]?.name?.toLowerCase() || '';
     if (/\.jsx?$/.test(name) || /\.mjs$/.test(name) || /\.cjs$/.test(name)) return 'javascript';
@@ -501,6 +517,7 @@
     return 'markdown';
   }
 
+  /** 为代码段生成带语法着色的标记。 */
   function highlightCode(source, language = 'javascript') {
     const codeKeywords = codeKeywordsByLanguage[language] || codeKeywordsByLanguage.javascript;
     const matcher = /(["'`])(?:\\.|(?!\1).)*\1|\/\/.*|\/\*[\s\S]*?\*\/|\b[A-Za-z_$][\w$]*\b|\b(?:0x[\da-f]+|\d+(?:\.\d+)?)\b|(?:=>|===?|!==?|\+\+|--|&&|\|\||[+*/%<>?:~-])/gi;
@@ -525,6 +542,7 @@
     return html + escapeHtml(source.slice(cursor));
   }
 
+  /** 标注 Markdown 行内语法和文字区间。 */
   function highlightMarkdownInline(source) {
     const matcher = /`[^`]*`|\*\*[^*]+\*\*|__[^_]+__|\*[^*\n]+\*|\[[^\]]+\]\([^)]+\)/g;
     let html = '';
@@ -539,6 +557,7 @@
     return html + escapeHtml(source.slice(cursor));
   }
 
+  /** 构造 Markdown 源码的高亮层。 */
   function highlightMarkdownSource(source) {
     let fencedLanguage = '';
     return source.replace(/\r\n?/g, '\n').split('\n').map((line) => {
@@ -559,6 +578,7 @@
     }).join('\n');
   }
 
+  /** 把行内 Markdown 标记渲染为预览内容。 */
   function inlineMarkdown(value) {
     const codeTokens = [];
     let html = escapeHtml(value).replace(/`([^`]+)`/g, (_, code) => {
@@ -583,10 +603,14 @@
     return html;
   }
 
+  /** 判定当前行是否为表格对齐分隔行。 */
   const isTableDivider = (line) => /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
+  /** 检查后续文本是否应开始新的 Markdown 块。 */
   const isBlockStart = (line, next) => /^\s*(#{1,6}\s|>|[-*+]\s|\d+\.\s|```|---\s*$)/.test(line) || (line.includes('|') && isTableDivider(next || ''));
+  /** 切分表格行并取得各单元格内容。 */
   const cells = (line) => line.trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim());
 
+  /** 将演示文档转换为可显示的 Markdown 预览。 */
   function renderMarkdown(source) {
     const activeLanguage = documentLanguage();
     if (activeLanguage !== 'markdown') {
@@ -673,6 +697,7 @@
     preview.innerHTML = output.join('');
   }
 
+  /** 刷新演示编辑器的字数和位置统计。 */
   function updateMetrics() {
     const before = input.value.slice(0, input.selectionStart);
     const lines = before.split('\n');
@@ -682,6 +707,7 @@
     activeLine.style.transform = `translateY(${activeIndex * 21 - input.scrollTop}px)`;
   }
 
+  /** 同步源码着色层与实际输入内容。 */
   function updateSourceLayer() {
     const lines = input.value.replace(/\r\n?/g, '\n').split('\n');
     const activeLanguage = documentLanguage();
@@ -694,12 +720,14 @@
     updateMetrics();
   }
 
+  /** 从文件树中取出当前正在浏览的文件夹。 */
   function getCurrentFolder() {
     let entries = workspaceTree;
     folderPath.forEach((part) => { entries = entries[part].children; });
     return entries;
   }
 
+  /** 按当前目录重建演示文件树。 */
   function renderFileTree() {
     const tree = document.querySelector('#file-tree');
     const entries = Object.entries(getCurrentFolder()).sort(([, left], [, right]) => Number(right.type === 'folder') - Number(left.type === 'folder'));
@@ -714,6 +742,7 @@
     const breadcrumbParts = ['mokidown-workspace', ...folderPath];
     const breadcrumbPath = document.querySelector('#file-breadcrumb-path');
     const shouldCollapseBreadcrumb = breadcrumbParts.length > 3 && !breadcrumbExpanded;
+    /** 生成可用于回到上级目录的面包屑片段。 */
     const breadcrumbPart = (part, index, withChevron = index > 0) => `<span class="file-breadcrumb__item">${withChevron ? breadcrumbChevron : ''}<span class="file-breadcrumb__part" data-breadcrumb-index="${index}">${escapeHtml(part)}</span></span>`;
     breadcrumbPath.innerHTML = shouldCollapseBreadcrumb
       ? `${breadcrumbPart(breadcrumbParts[0], 0, false)}<span class="file-breadcrumb__item">${breadcrumbChevron}<button class="file-breadcrumb__ellipsis" type="button" data-breadcrumb-expand aria-label="${localize('展开完整路径')}">…</button></span>${breadcrumbPart(breadcrumbParts.at(-1), breadcrumbParts.length - 1)}`
@@ -741,6 +770,7 @@
     }
   }
 
+  /** 进入选定目录并更新导航区域。 */
   function navigateFolder(nextPath, record = true) {
     isCreatingFile = false;
     creatingFileName = '';
@@ -754,6 +784,7 @@
     renderFileTree();
   }
 
+  /** 根据标题重新生成当前文档大纲。 */
   function updateOutline() {
     const outline = document.querySelector('#outline-list');
     const items = [];
@@ -777,6 +808,7 @@
       : `<div class="outline-empty">${localize('未找到标题。')}</div>`;
   }
 
+  /** 合并连续输入产生的预览渲染请求。 */
   function queueRender() {
     updateSourceLayer();
     updateOutline();
@@ -784,6 +816,7 @@
     renderTimer = window.setTimeout(() => renderMarkdown(input.value), 60);
   }
 
+  /** 标记当前演示文件已发生编辑。 */
   function markEditing() {
     documents[currentDocument].content = input.value;
     document.querySelector('.demo-tab.active i')?.classList.add('visible');
@@ -793,6 +826,7 @@
     }, 700);
   }
 
+  /** 确保目标文档拥有可激活的标签。 */
   function ensureTab(key) {
     let tab = document.querySelector(`.demo-tab[data-tab-document="${key}"]`);
     if (tab) {
@@ -810,6 +844,7 @@
     return tab;
   }
 
+  /** 查找目标文档在演示目录中的路径。 */
   function findDocumentPath(key, entries = workspaceTree, parts = []) {
     for (const [name, entry] of Object.entries(entries)) {
       if (entry.type === 'document' && entry.key === key) return parts;
@@ -821,21 +856,25 @@
     return [];
   }
 
+  /** 刷新状态栏的文件路径导航。 */
   function renderFooterBreadcrumb() {
     const parts = ['mokidown-workspace', ...findDocumentPath(currentDocument), localize(documents[currentDocument].name)];
     footerFileName.innerHTML = parts.map((part, index) => `<span class="demo-footer__breadcrumb-item">${index > 0 ? breadcrumbChevron : ''}<span class="demo-footer__breadcrumb-segment">${escapeHtml(part)}</span></span>`).join('');
   }
 
+  /** 根据可滚动空间启用标签栏两端的按钮。 */
   function updateTabScrollButtons() {
     const maxScroll = Math.max(0, tabStrip.scrollWidth - tabStrip.clientWidth);
     tabScrollLeft.disabled = tabStrip.scrollLeft <= 1;
     tabScrollRight.disabled = tabStrip.scrollLeft >= maxScroll - 1;
   }
 
+  /** 按指定方向移动可见标签区域。 */
   function scrollTabStrip(direction) {
     tabStrip.scrollBy({ left: direction * Math.max(140, tabStrip.clientWidth * 0.6), behavior: 'smooth' });
   }
 
+  /** 在当前目录开启新建文件输入状态。 */
   function startCreatingFile() {
     document.querySelector('.segment button')?.click();
     if (isCreatingFile) {
@@ -848,6 +887,7 @@
     requestAnimationFrame(() => document.querySelector('.file-item-input')?.focus());
   }
 
+  /** 取消新建并还原目录列表。 */
   function cancelCreatingFile() {
     if (!isCreatingFile) return;
     isCreatingFile = false;
@@ -855,6 +895,7 @@
     renderFileTree();
   }
 
+  /** 校验文件名后创建并打开演示文档。 */
   function commitCreatingFile() {
     if (!isCreatingFile) return;
     const enteredName = creatingFileName.trim();
@@ -877,6 +918,7 @@
     input.focus();
   }
 
+  /** 加载选中文档并同步编辑区与标签栏。 */
   function loadDocument(key) {
     currentDocument = key;
     const isMarkdown = documentLanguage(key) === 'markdown';
@@ -932,6 +974,7 @@
     searchPanel.style.width = `${Math.round(box.width)}px`;
   }
 
+  /** 关闭搜索结果并复位选择状态。 */
   function hideSearchPanel() {
     searchPanel.hidden = true;
     if (searchClear) searchClear.hidden = !searchInput.value;
@@ -956,6 +999,7 @@
     return hits;
   }
 
+  /** 按搜索关键词更新可导航的匹配项。 */
   function renderSearchResults() {
     const query = searchInput.value;
     searchActive = 0;
@@ -1038,6 +1082,7 @@
   window.addEventListener('resize', () => { if (!searchPanel.hidden) placeSearchPanel(); });
   window.addEventListener('scroll', () => { if (!searchPanel.hidden) placeSearchPanel(); }, { passive: true, capture: true });
 
+  /** 在演示工作区显示临时操作反馈。 */
   function notify(message) {
     toast.textContent = localize(message);
     toast.classList.add('visible');
@@ -1045,6 +1090,7 @@
     toastTimer = window.setTimeout(() => toast.classList.remove('visible'), 1800);
   }
 
+  /** 将选定格式应用到当前编辑选区。 */
   function applyFormat(type) {
     const start = input.selectionStart;
     const end = input.selectionEnd;
@@ -1074,12 +1120,14 @@
     updateMetrics();
   }
 
+  /** 设置演示编辑器的明暗配色。 */
   function setEditorTheme(nextTheme) {
     if (frame.dataset.editorTheme === nextTheme) return false;
     frame.dataset.editorTheme = nextTheme;
     return true;
   }
 
+  /** 协调编辑器主题切换和过渡效果。 */
   function toggleEditorTheme(event) {
     const next = frame.dataset.editorTheme === 'dark' ? 'light' : 'dark';
     if (!event?.currentTarget || editorThemeTransitioning) { if (!editorThemeTransitioning) setEditorTheme(next); return; }
@@ -1119,6 +1167,7 @@
       { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' },
     );
     let finished = false;
+    /** 在过渡完成或超时时只应用一次目标主题。 */
     const finish = () => {
       if (finished) return;
       finished = true;
@@ -1133,8 +1182,10 @@
     animation.addEventListener('cancel', finish, { once: true });
   }
 
+  /** 切换官网自身的明暗外观。 */
   function togglePageTheme(event) {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    /** 在切换过程中同步页面样式和主题控件。 */
     const applyTheme = () => {
       document.documentElement.dataset.theme = next;
       document.querySelector('meta[name="theme-color"]').content = next === 'dark' ? '#121212' : '#f5f5f7';
@@ -1152,12 +1203,14 @@
     ));
   }
 
+  /** 为指定控件更新自定义悬停提示。 */
   function setControlTooltip(element, label) {
     if (!element) return;
     element.dataset.tooltipSource = label;
     element.removeAttribute('title');
   }
 
+  /** 切换演示文档的源码与预览布局。 */
   function updateViewMode(nextMode, rememberMarkdownMode = true) {
     if (documentLanguage() !== 'markdown') nextMode = 'edit';
     if (mobileMedia.matches && nextMode === 'split') nextMode = 'edit';
@@ -1301,6 +1354,7 @@
     formatToolbar.style.left = `${left - host.left}px`;
     formatToolbar.style.top = `${top - host.top}px`;
   });
+  /** 结束工具栏拖动并恢复交互状态。 */
   const stopToolbarDrag = (event) => {
     if (!toolbarDrag || toolbarDrag.pointerId !== event.pointerId) return;
     toolbarDrag = null;
@@ -1323,15 +1377,18 @@
   let tooltipTarget = null;
   let tooltipTimer = 0;
   const tooltipSelector = '[title], button[aria-label], a[aria-label], [data-tooltip-source]';
+  /** 从当前控件取得适用的提示文案。 */
   const tooltipText = (target) => {
     const source = target.dataset.tooltipSource || target.getAttribute('title') || target.getAttribute('aria-label');
     return source ? localize(source) : '';
   };
+  /** 撤销待显示的提示并隐藏已打开的提示层。 */
   function hideTooltip() {
     window.clearTimeout(tooltipTimer);
     tooltip.classList.remove('visible');
     tooltipTarget = null;
   }
+  /** 为悬停控件定位并显示提示气泡。 */
   function showTooltip(target) {
     const label = tooltipText(target);
     if (!label || target.disabled) return;
@@ -1446,6 +1503,7 @@
     const ratio = mobile ? (event.clientY - bounds.top) / bounds.height : (event.clientX - bounds.left) / bounds.width;
     workspace.style.setProperty('--split', `${Math.min(72, Math.max(28, ratio * 100))}%`);
   });
+  /** 结束工作区尺寸拖动并释放相关事件。 */
   const stopDragging = (event) => {
     if (divider.hasPointerCapture(event.pointerId)) divider.releasePointerCapture(event.pointerId);
     divider.classList.remove('dragging');
