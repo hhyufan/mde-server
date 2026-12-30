@@ -9,6 +9,7 @@ const files = new Set([
   'sdk.d.ts',
   'jsx-runtime.d.ts',
   'sdk.mjs',
+  'docs-theme.js',
   'plugin-docs.js',
   'components.html',
   'components.js',

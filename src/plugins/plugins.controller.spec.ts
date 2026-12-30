@@ -52,7 +52,18 @@ describe('MokiDown site without cloud storage', () => {
       await get(base + '/practice.js').expect(404);
       await get(base + '/structure.html').expect(200).expect(/入口文件/);
       await get(base + '/api.html').expect(200).expect(/api-filter/);
-      await get(base + '/component-Button.html').expect(200).expect(/catalog-entry/);
+      const example = await get(base + '/component-Button.html').expect(200).expect(/catalog-entry/);
+      // 按页面实际使用的版本地址验证，新增脚本遗漏在允许列表外时立即报错。
+      const urls = Array.from(
+        String(example.text).matchAll(/(?:href|src)="\.\/([^"]+\.(?:css|js)\?v=[\da-f]+)"/g),
+        match => match[1],
+      );
+      expect(urls).toContainEqual(expect.stringMatching(/^docs-theme\.js\?v=/));
+      for (const url of urls) {
+        await get(base + '/' + url)
+          .expect(200)
+          .expect('Content-Type', url.includes('.css?') ? /text\/css/ : /javascript/);
+      }
       await get(base + '/components.html').expect(200).expect(/组件/);
       await get(base + '/components.js').expect(200).expect('Content-Type', /javascript/);
       await get(base + '/components.css').expect(200).expect('Content-Type', /css/);
@@ -79,7 +90,7 @@ describe('MokiDown site without cloud storage', () => {
   });
 
   it('checks the deployed and bundled copies against the same SDK source', async () => {
-    for (const name of ['sdk.json', 'sdk.d.ts', 'jsx-runtime.d.ts', 'sdk.mjs', 'index.html', 'components.html', 'components.css', 'components.js', 'commands.html', 'component-Button.html', 'api.html']) {
+    for (const name of ['sdk.json', 'sdk.d.ts', 'jsx-runtime.d.ts', 'sdk.mjs', 'docs-theme.js', 'plugin-docs.js', 'plugin-docs.css', 'index.html', 'components.html', 'components.css', 'components.js', 'commands.html', 'component-Button.html', 'api.html']) {
       const canonical = await readFile('public/docs/plugins/' + name, 'utf8');
       for (const root of ['public/app', 'src/site', 'src/site/app']) {
         const copy = await readFile(root + '/docs/plugins/' + name, 'utf8');
