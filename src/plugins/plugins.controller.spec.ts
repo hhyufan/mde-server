@@ -45,9 +45,9 @@ describe('MokiDown site without cloud storage', () => {
       await get(base)
         .expect(308)
         .expect('Location', base + '/');
-      const index = await get(base + '/').expect(200);
+      const index = await get(base + '/').expect(200).expect('Cache-Control', /max-age=0/);
       expect(index.text).toContain('SDK ' + body.version);
-      await get(base + '/plugin-docs.css').expect('Content-Type', /text\/css/);
+      await get(base + '/plugin-docs.css').expect('Content-Type', /text\/css/).expect('Cache-Control', /max-age=0/);
       expect(index.text).toContain('创建第一个插件');
       await get(base + '/practice.js').expect(404);
       await get(base + '/structure.html').expect(200).expect(/入口文件/);
@@ -62,6 +62,7 @@ describe('MokiDown site without cloud storage', () => {
       for (const url of urls) {
         await get(base + '/' + url)
           .expect(200)
+          .expect('Cache-Control', /max-age=86400/)
           .expect('Content-Type', url.includes('.css?') ? /text\/css/ : /javascript/);
       }
       await get(base + '/components.html').expect(200).expect(/组件/);

@@ -41,6 +41,9 @@ export class PluginsController {
     }
     const name = request.path.replace(/^\/(?:app\/)?docs\/plugins\//, '') || 'index.html';
     if (!files.has(name) && !/^[a-zA-Z][a-zA-Z0-9-]*\.html$/.test(name)) throw new NotFoundException();
-    return this.assets.send(response, docs + '/' + name);
+    // 脚本和样式由内容摘要区分版本。章节 HTML 仍每次验证，及时获得新的资源地址。
+    const version = request.query.v;
+    const versioned = /\.(css|js)$/.test(name) && typeof version === 'string' && /^[a-f0-9]{12}$/.test(version);
+    return this.assets.send(response, docs + '/' + name, versioned ? 86400 : 0);
   }
 }
