@@ -1,3 +1,90 @@
+@property --moki-scrollbar-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+:root {
+  --moki-scrollbar-size: 6px;
+  --moki-scrollbar-radius: 3px;
+  --moki-scrollbar-thumb: rgba(64, 145, 255, 0.25);
+  --moki-scrollbar-thumb-hover: rgba(64, 145, 255, 0.42);
+  --moki-scrollbar-thumb-active: rgba(64, 145, 255, 0.55);
+  --moki-scrollbar-track: transparent;
+  --moki-scrollbar-fade-in: 100ms;
+  --moki-scrollbar-fade-out: 800ms;
+}
+
+html[data-theme=dark] {
+  --moki-scrollbar-thumb: rgba(64, 145, 255, 0.42);
+  --moki-scrollbar-thumb-hover: rgba(64, 145, 255, 0.6);
+  --moki-scrollbar-thumb-active: rgba(64, 145, 255, 0.72);
+}
+
+@media (hover: hover) {
+  * {
+    --moki-scrollbar-color: transparent;
+    transition: --moki-scrollbar-color var(--moki-scrollbar-fade-out) linear;
+  }
+  *:hover {
+    --moki-scrollbar-color: var(--moki-scrollbar-thumb);
+    transition-duration: var(--moki-scrollbar-fade-in);
+  }
+}
+* {
+  --moki-scrollbar-color: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--moki-scrollbar-color) var(--moki-scrollbar-track);
+}
+
+@media (hover: none) {
+  * {
+    --moki-scrollbar-color: var(--moki-scrollbar-thumb);
+  }
+}
+@supports selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+}
+::-webkit-scrollbar {
+  width: var(--moki-scrollbar-size);
+  height: var(--moki-scrollbar-size);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--moki-scrollbar-color);
+  border-radius: var(--moki-scrollbar-radius);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--moki-scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: var(--moki-scrollbar-thumb-active);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --moki-scrollbar-fade-in: 0ms;
+    --moki-scrollbar-fade-out: 0ms;
+  }
+}
 @font-face {
   font-family: Poppins;
   src: url('./Poppins-Regular.woff2') format('woff2');
@@ -75,9 +162,10 @@ html[data-theme='dark'] {
 [hidden] {
   display: none !important;
 }
-html {
-  scroll-padding-top: calc(var(--bar) + 28px);
-  scrollbar-gutter: stable;
+html,
+body {
+  overflow: hidden;
+  height: 100%;
 }
 body {
   background: var(--bg);
@@ -260,19 +348,19 @@ kbd,
 .docs-layout {
   display: grid;
   grid-template-columns: var(--side) minmax(0, 1fr) var(--right);
+  grid-template-rows: minmax(0, 1fr);
+  height: calc(100dvh - var(--bar));
   align-items: start;
 }
 .docs-sidebar,
-.page-contents {
-  position: sticky;
-  top: var(--bar);
-  height: calc(100dvh - var(--bar));
+.page-contents,
+#content {
+  height: 100%;
   overflow: auto;
-  scrollbar-color: color-mix(in srgb, var(--moki-blue) 35%, transparent) transparent;
-  scrollbar-width: thin;
   overscroll-behavior: contain;
 }
 .docs-sidebar {
+  position: relative;
   background: var(--sidebar);
   border-right: 1px solid var(--border);
   padding: 31px 20px 24px;
@@ -312,7 +400,7 @@ kbd,
 .side-nav a:hover {
   background: var(--hover);
 }
-.side-nav a[aria-current='page'] {
+.side-nav a[aria-current] {
   font-weight: 600;
   color: var(--accent);
   background: var(--accent-bg);
@@ -353,7 +441,7 @@ kbd,
   min-width: 0;
 }
 .page-contents {
-  padding: 45px 20px 40px 5px;
+  padding: 45px 16px 40px;
   font-size: 13px;
 }
 .outline-title,
@@ -370,9 +458,8 @@ kbd,
   width: 16px;
 }
 #page-outline {
-  max-height: calc(100dvh - 325px);
+  max-height: max(140px, calc(100dvh - 325px));
   overflow: auto;
-  scrollbar-width: thin;
 }
 #page-outline a {
   display: block;
@@ -412,13 +499,10 @@ kbd,
 }
 #content {
   width: 100%;
-  max-width: 1000px;
+  scroll-padding-top: 28px;
   min-width: 0;
   outline: none;
-  margin: auto;
-  padding: 41px clamp(32px, 4.4vw, 76px) 76px;
-  align-self: start;
-  margin-top: 0;
+  padding: 41px max(min(4.4vw, 76px), calc(50% - 432px)) 76px;
 }
 .crumbs {
   font-size: 13px;
@@ -639,12 +723,16 @@ pre {
   content: '';
   background: var(--moki-blue);
 }
-.code-header button[data-copy] {
+button[data-copy] {
   margin-left: auto;
   display: grid;
   place-items: center;
+  flex: none;
   width: 28px;
   height: 28px;
+  border: 0;
+  background: none;
+  padding: 0;
   border-radius: 5px;
 }
 button[data-copy]:hover {
@@ -652,7 +740,7 @@ button[data-copy]:hover {
   color: var(--accent);
 }
 button[data-copy]:not(.copied) .glyph-check,
-button.copied .glyph-copy {
+button.copied :is(.glyph-copy, .glyph-link) {
   display: none;
 }
 .copied {
@@ -721,6 +809,39 @@ th {
   color: var(--accent);
   margin: 18px 0;
 }
+#api-nav section + section {
+  margin-top: 24px;
+}
+#api-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-block: 6px;
+  padding-right: 12px;
+}
+#api-nav a span {
+  font: 12px var(--mono);
+  color: var(--text-sec);
+}
+#api-nav a[aria-current] span {
+  color: inherit;
+}
+[data-page='api'] {
+  --right: 236px;
+}
+[data-page='api'] #page-outline {
+  font: 12.5px var(--mono);
+}
+#page-outline strong {
+  display: block;
+  font-size: 13px;
+  margin: 16px 0 5px;
+  overflow-wrap: anywhere;
+}
+#page-outline strong:first-child {
+  margin-top: 0;
+}
 .api-search input {
   width: 100%;
   display: block;
@@ -748,12 +869,12 @@ th {
   font: 13px var(--mono);
   color: var(--accent);
 }
-.api-card p,
-.api-description a {
+.api-card p {
   font-size: 14px;
 }
 .api-member {
   border-bottom: 1px solid var(--border);
+  scroll-margin-top: -16px;
 }
 .api-member summary {
   display: flex;
@@ -786,9 +907,45 @@ th {
 .api-description {
   padding: 2px 8px 15px 24px;
 }
-.api-description > code {
-  display: block;
+.api-signature {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel);
+  border-radius: 6px;
+  padding: 6px 8px 6px 12px;
+  color: var(--text-sec);
+}
+.guide .api-signature > code {
+  min-width: 0;
+  background: none;
+  padding: 0;
+  line-height: 1.7;
   white-space: pre-wrap;
+}
+.api-signature .glyph {
+  width: 16px;
+  height: 16px;
+}
+.api-signature input {
+  min-width: 0;
+  flex: 1;
+  font: 13px var(--mono);
+  border: none;
+  background: transparent;
+}
+.api-member .token.sdk-root,
+.api-member .token.keyword {
+  color: var(--syntax-keyword);
+}
+.api-member .token.sdk-type,
+.api-member .token.builtin,
+.api-member .token.class-name {
+  color: var(--syntax-string);
+}
+.api-member .token.operator,
+.api-member .token.punctuation {
+  color: var(--text-sec);
 }
 .api-description p {
   margin-bottom: 6px;
@@ -971,6 +1128,8 @@ html[data-embedded] body {
   }
   .docs-sidebar {
     position: fixed;
+    top: var(--bar);
+    height: calc(100dvh - var(--bar));
     z-index: 4;
     width: min(86vw, 310px);
     inset-inline-start: 0;
