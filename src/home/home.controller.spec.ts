@@ -29,7 +29,8 @@ describe('Plugin documentation', () => {
   function response() { const result: any = {}; for (const name of ['status','send','setHeader','redirect']) result[name] = jest.fn(() => result); return result; }
   it('serves the generated plugin documentation and stylesheet', () => {
     const res = response(); controller.getPluginDocumentation({ path: '/docs/plugins/index.html' } as any, res);
-    expect(res.status).toHaveBeenCalledWith(200); expect(res.send.mock.calls[0][0].toString()).toContain('id="playground"');
+    expect(res.status).toHaveBeenCalledWith(200); expect(res.send.mock.calls[0][0].toString()).toContain('创建第一个插件');
+    expect(res.send.mock.calls[0][0].toString()).not.toContain('id="playground"');
     const css = response(); controller.getPluginDocumentation({ path: '/docs/plugins/plugin-docs.css' } as any, css); expect(css.setHeader).toHaveBeenCalledWith('Content-Type', 'text/css; charset=utf-8');
   });
   it('serves the current SDK catalog, both documentation roots and runnable examples', () => {
@@ -41,7 +42,7 @@ describe('Plugin documentation', () => {
       const index = response();
       controller.getPluginDocumentation({ path: prefix } as any, index);
       expect(index.send.mock.calls[0][0].toString()).toContain('SDK ' + sdk.version);
-      for (const name of ['components.html', 'components.js', 'components.css', 'practice.js', 'practice.css', 'sdk.mjs']) {
+      for (const name of ['components.html', 'components.js', 'components.css', 'structure.html', 'commands.html', 'component-Button.html', 'api.html', 'sdk.mjs']) {
         const asset = response();
         controller.getPluginDocumentation({ path: prefix + name } as any, asset);
         expect(asset.status).toHaveBeenCalledWith(200);
