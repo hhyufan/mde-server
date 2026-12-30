@@ -1,0 +1,90 @@
+import { INestApplication } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import request from 'supertest';
+import { readFile } from 'node:fs/promises';
+
+describe('MokiDown site without cloud storage', () => {
+  const previousMode = process.env.MDE_SITE_ONLY;
+  let app: INestApplication;
+  beforeAll(async () => {
+    process.env.MDE_SITE_ONLY = '1';
+    const { AppModule } = await import('../app.module');
+    app = await NestFactory.create(AppModule, { logger: false, abortOnError: false });
+    await app.init();
+  });
+  afterAll(async () => {
+    if (previousMode === undefined) delete process.env.MDE_SITE_ONLY;
+    else process.env.MDE_SITE_ONLY = previousMode;
+    await app?.close();
+  });
+  const get = (url: string) => request(app.getHttpServer()).get(url);
+
+  it('serves the site and demo independently of MongoDB', async () => {
+    await get('/').expect(200).expect('Content-Type', /html/);
+    await get('/assets/home.css').expect(200).expect('Content-Type', /css/);
+    await get('/app').expect(308).expect('Location', '/app/');
+    await get('/app/').expect(200).expect('Content-Type', /html/);
+    await get('/notes/csharp/').expect(200);
+    const { body } = await get('/health').expect(200);
+    expect(body.services.database).toBe('disabled');
+    await get('/sync/changes').expect(404);
+  });
+
+  it('serves matching SDK metadata, declarations and browser module in both routes', async () => {
+    const { body } = await get('/api/plugins/sdk').expect(200);
+    expect(body.apiVersion).toBe(1);
+    expect(body.exports).toEqual(
+      expect.arrayContaining(['plugin', 'command', 'on', 'service', 'view', 'jsx', 'definePlugin']),
+    );
+    expect(
+      body.capabilities.flatMap((item: { methods: { path: string }[] }) =>
+        item.methods.map(({ path }) => path),
+      ),
+    ).toContain('customEditors.registerView');
+    for (const base of ['/docs/plugins', '/app/docs/plugins']) {
+      await get(base)
+        .expect(308)
+        .expect('Location', base + '/');
+      const index = await get(base + '/').expect(200);
+      expect(index.text).toContain('SDK ' + body.version);
+      await get(base + '/plugin-docs.css').expect('Content-Type', /text\/css/);
+      expect(index.text).toContain('创建第一个插件');
+      await get(base + '/practice.js').expect(404);
+      await get(base + '/structure.html').expect(200).expect(/入口文件/);
+      await get(base + '/api.html').expect(200).expect(/api-filter/);
+      await get(base + '/component-Button.html').expect(200).expect(/catalog-entry/);
+      await get(base + '/components.html').expect(200).expect(/组件/);
+      await get(base + '/components.js').expect(200).expect('Content-Type', /javascript/);
+      await get(base + '/components.css').expect(200).expect('Content-Type', /css/);
+      const sdk = await get(base + '/sdk.mjs')
+        .expect(200)
+        .expect('Content-Type', /javascript/);
+      expect(sdk.text).toContain(body.version);
+      const types = await get(base + '/sdk.d.ts')
+        .expect(200)
+        .expect('Content-Type', /text\/plain/);
+      expect(types.text).toContain('registerView(');
+      await get(base + '/jsx-runtime.d.ts')
+        .expect(200)
+        .expect(/IntrinsicElements/);
+      await get(base + '/sdk.json').expect(200, body);
+    }
+  });
+
+  it('does not serve unknown SDK assets or nested paths', async () => {
+    await get('/docs/plugins/package.json').expect(404);
+    await get('/docs/plugins/dir/sdk.json').expect(404);
+    await get('/app/docs/plugins/missing.js').expect(404);
+    await get('/assets/nonexistent').expect(404);
+  });
+
+  it('checks the deployed and bundled copies against the same SDK source', async () => {
+    for (const name of ['sdk.json', 'sdk.d.ts', 'jsx-runtime.d.ts', 'sdk.mjs', 'index.html', 'components.html', 'components.css', 'components.js', 'commands.html', 'component-Button.html', 'api.html']) {
+      const canonical = await readFile('public/docs/plugins/' + name, 'utf8');
+      for (const root of ['public/app', 'src/site', 'src/site/app']) {
+        const copy = await readFile(root + '/docs/plugins/' + name, 'utf8');
+        expect(copy.replaceAll('\r\n', '\n')).toBe(canonical.replaceAll('\r\n', '\n'));
+      }
+    }
+  });
+});

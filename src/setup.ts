@@ -27,7 +27,7 @@ function ensureDnsServers(): void {
   }
 }
 
-ensureDnsServers();
+if (process.env.MDE_SITE_ONLY !== '1') ensureDnsServers();
 
 /**
  * 本地独立启动入口（`main.ts`）与 Vercel serverless handler
