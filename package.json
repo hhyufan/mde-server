@@ -3,6 +3,8 @@
   "version": "0.2.0",
   "private": true,
   "scripts": {
+    "check:methods": "node scripts/check-method-docs.mjs",
+    "check:standards": "npm run check:methods && node --test scripts/method-docs.test.mjs && tsc --noEmit --incremental false",
     "build": "nest build",
     "test": "jest --runInBand",
     "start": "nest start",

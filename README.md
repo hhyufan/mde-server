@@ -77,12 +77,15 @@ docker run -p 3200:3200 --env-file .env mde-server
 
 ## 测试与 CI
 
+开发与审查遵循[贡献规范](CONTRIBUTING.md)。每个自定义方法都要有中文文档注释。
+
 ```bash
+npm run check:standards
 npm test          # Jest + supertest
 npm run build
 ```
 
-推送与 PR 会触发 [ci.yml](.github/workflows/ci.yml)（test + build）。
+向 main 推送或创建 PR 时，[CI](.github/workflows/ci.yml) 依次检查方法文档、类型、测试和构建。
 
 ## 许可证
 
