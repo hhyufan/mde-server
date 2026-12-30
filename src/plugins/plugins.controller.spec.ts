@@ -17,6 +17,7 @@ describe('MokiDown site without cloud storage', () => {
     else process.env.MDE_SITE_ONLY = previousMode;
     await app?.close();
   });
+  /** 使用当前测试应用的 HTTP 服务请求文档资源。 */
   const get = (url: string) => request(app.getHttpServer()).get(url);
 
   it('serves the site and demo independently of MongoDB', async () => {

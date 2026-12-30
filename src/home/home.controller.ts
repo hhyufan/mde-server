@@ -7,8 +7,10 @@ type DatabaseState = 'connected' | 'connecting' | 'disconnecting' | 'disconnecte
 
 @Controller()
 export class HomeController {
+  /** 允许纯站点模式在没有数据库连接时启动。 */
   constructor(@Optional() @InjectConnection() private readonly database?: Connection) {}
 
+  /** 报告服务与数据库的当前可用状态。 */
   @Get('health')
   @Header('Cache-Control', 'no-store')
   getHealth() {
@@ -24,6 +26,7 @@ export class HomeController {
     };
   }
 
+  /** 把驱动的数字连接状态映射为健康检查结果。 */
   private getDatabaseState(readyState: number): DatabaseState {
     if (readyState === 1) return 'connected';
     if (readyState === 2) return 'connecting';

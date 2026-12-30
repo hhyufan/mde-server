@@ -30,6 +30,7 @@ import { Throttle } from '@nestjs/throttler';
 @Throttle({ default: { limit: 60, ttl: 60_000 } })
 @Controller('sync')
 export class SyncController {
+  /** 注入同步服务，按已认证用户处理同步请求。 */
   constructor(private syncService: SyncService) {}
 
   /** 返回当前用户的云端文件清单，不包含正文。 */

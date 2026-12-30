@@ -14,6 +14,7 @@ const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;
  */
 @Injectable()
 export class AuthService {
+  /** 绑定用户存储与访问令牌签发器。 */
   constructor(
     private usersService: UsersService,
     private jwtService: JwtService,
@@ -70,6 +71,7 @@ export class AuthService {
     return this.buildAccessResponse(user, nextToken);
   }
 
+  /** 有刷新令牌时撤销对应记录，重复退出也返回成功。 */
   async logout(refreshToken: string) {
     if (refreshToken) await this.usersService.revokeRefreshToken(this.hashRefreshToken(refreshToken));
     return { revoked: true };
@@ -86,6 +88,7 @@ export class AuthService {
     return this.buildAccessResponse(user, refreshToken);
   }
 
+  /** 将访问令牌与本次有效的刷新令牌组装为登录响应。 */
   private buildAccessResponse(user: any, refreshToken: string) {
     const payload = { sub: user._id.toString(), email: user.email };
     return {
@@ -101,10 +104,12 @@ export class AuthService {
     };
   }
 
+  /** 为一次登录或轮换生成新的随机刷新令牌。 */
   private createRefreshToken(): string {
     return randomBytes(48).toString('base64url');
   }
 
+  /** 计算用于持久化和检索的刷新令牌摘要。 */
   private hashRefreshToken(token: string): string {
     return createHash('sha256').update(String(token || '')).digest('hex');
   }

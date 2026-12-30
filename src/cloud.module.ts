@@ -11,6 +11,7 @@ import { SyncModule } from './sync/sync.module';
       imports: [ConfigModule],
       inject: [ConfigService],
       // 从环境变量读取连接配置，让本地与部署环境共用同一套启动路径。
+      /** 从运行环境读取数据库连接配置。 */
       useFactory: (config: ConfigService) => ({
         uri: config.get<string>('MONGODB_URI', 'mongodb://localhost:27017/mde'),
         // 针对短生命周期的 serverless 调用（如 Vercel Functions）做参数调优。

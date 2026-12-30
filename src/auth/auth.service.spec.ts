@@ -4,7 +4,10 @@ import { createHash } from 'crypto';
 
 describe('AuthService refresh rotation', () => {
   const user = {
-    _id: { toString: () => '507f1f77bcf86cd799439011' },
+    _id: {
+      /** 固定测试账号的字符串标识，模拟数据库主键。 */
+      toString: () => '507f1f77bcf86cd799439011',
+    },
     email: 'user@example.com',
     username: 'user',
     avatar: null,

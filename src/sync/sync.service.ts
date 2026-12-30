@@ -33,6 +33,7 @@ const CURRENT_SYNC_PROTOCOL_VERSION = 3;
 export class SyncService implements OnModuleInit {
   private readonly logger = new Logger(SyncService.name);
 
+  /** 绑定同步文档和配置的数据模型。 */
   constructor(
     @InjectModel(SyncDocument.name) private docModel: Model<SyncDocument>,
     @InjectModel(SyncConfig.name) private configModel: Model<SyncConfig>,
@@ -196,11 +197,13 @@ export class SyncService implements OnModuleInit {
     return docs.map((doc) => this.serializeDoc(doc));
   }
 
+  /** 将更新时间和主键编码为可回传的分页游标。 */
   private encodeCursor(updatedAt: Date, id: Types.ObjectId): string {
     return Buffer.from(JSON.stringify({ updatedAt: updatedAt.toISOString(), id: id.toString() }))
       .toString('base64url');
   }
 
+  /** 校验游标中的时间和主键，无效或缺省时返回空值。 */
   private decodeCursor(cursor?: string): { updatedAt: Date; id: Types.ObjectId } | null {
     if (!cursor) return null;
     try {
@@ -214,6 +217,7 @@ export class SyncService implements OnModuleInit {
   }
 
   /** Protocol v3 uses stable `(updatedAt, _id)` seek pagination. */
+  /** 按更新时间和主键分页读取指定用户的变更，同时返回续传游标。 */
   async getChanges(
     userId: string,
     options: { since?: string; cursor?: string; limit?: string } = {},

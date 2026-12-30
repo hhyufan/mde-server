@@ -9,6 +9,7 @@ import { AuthService } from '../auth.service';
  */
 @Injectable()
 export class LocalStrategy extends PassportStrategy(Strategy) {
+  /** 将本地凭据校验委托给认证服务。 */
   constructor(private authService: AuthService) {
     super({ usernameField: 'email' });
   }

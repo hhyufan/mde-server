@@ -19,6 +19,7 @@ class RefreshTokenDto {
 
 @Controller('auth')
 export class AuthController {
+  /** 注入认证服务以统一处理登录与令牌更新。 */
   constructor(private authService: AuthService) {}
 
   /** 注册新用户并返回初始访问令牌。 */
@@ -49,6 +50,7 @@ export class AuthController {
     return this.authService.refreshToken(body.refreshToken);
   }
 
+  /** 撤销当前刷新令牌，保留其他设备的登录状态。 */
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Post('logout')
   async logout(@Body() body: RefreshTokenDto) {

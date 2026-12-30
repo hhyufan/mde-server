@@ -86,6 +86,7 @@ export function setupApp(app: INestApplication): void {
     ...configuredOrigins,
   ]);
   app.enableCors({
+    /** 按来源白名单判断跨域请求，允许不带来源的客户端。 */
     origin(origin, callback) {
       if (!origin) return callback(null, true);
       if (allowedOrigins.has(origin)) return callback(null, true);

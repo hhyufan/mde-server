@@ -22,6 +22,7 @@ interface TreeNode {
 
 const JUMP = />(c\+\+|[a-zA-Z][\w#-]*)(?:\[(\d+)\]|(\+\+)|\+=(\d+))?\s*$/i;
 
+/** 按目录文本的层级构建笔记树。 */
 function parseTree(text: string): TreeNode[] {
   const roots: TreeNode[] = [];
   const stack: TreeNode[] = [];
@@ -59,6 +60,7 @@ function parseTree(text: string): TreeNode[] {
 
 @Controller('notes/csharp/api')
 export class NotesController {
+  /** 返回笔记目录，内容目录缺失时报告服务不可用。 */
   @Get('notes')
   list(@Res() response: Response): void {
     if (!existsSync(CONTENT_DIR)) {
@@ -80,6 +82,7 @@ export class NotesController {
     response.status(200).setHeader('Cache-Control', 'public, max-age=0, must-revalidate').json({ notes });
   }
 
+  /** 按请求的笔记名读取并返回正文。 */
   @Get('note')
   note(@Query('name') name: string, @Res() response: Response): void {
     // Only plain note names; no path traversal.

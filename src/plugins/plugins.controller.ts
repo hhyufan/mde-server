@@ -25,14 +25,17 @@ const files = new Set([
 
 @Controller()
 export class PluginsController {
+  /** 注入与站点共用的静态资源读取器。 */
   constructor(private readonly assets: SiteAssets) {}
 
+  /** 返回插件开发工具读取的 SDK 清单。 */
   @Get('api/plugins/sdk')
   manifest(@Res() response: Response) {
     return this.assets.send(response, docs + '/sdk.json');
   }
 
   // 站点与演示使用相同的 SDK 和文档。目录必须带末尾斜杠以便相对链接正确解析。
+  /** 校验文档路径，仅为带版本摘要的脚本和样式启用长缓存。 */
   @Get(['docs/plugins', 'docs/plugins/*', 'app/docs/plugins', 'app/docs/plugins/*'])
   documentation(@Req() request: Request, @Res() response: Response) {
     if (request.path.endsWith('/plugins')) {
