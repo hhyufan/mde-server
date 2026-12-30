@@ -1,8 +1,8 @@
-# MDE Server · 云同步服务端
+# MDE Server · MokiDown 站点、插件 SDK 与云同步
 
 MDE 的云同步服务端，基于 NestJS 10 + MongoDB 8，提供账号体系与增量文档同步。**同步是可选的**：桌面端默认只写本地文件，登录并绑定后文档与设置才进入云端。
 
-配套项目：[hhyufan/mde-tauri](https://github.com/hhyufan/mde-tauri)（桌面端） · 官网：[miaogu.xyz](https://www.miaogu.xyz/)（本服务的首页即官网，见 [src/site](src/site)）
+配套项目：[hhyufan/mokidown](https://github.com/hhyufan/mokidown)（桌面端） · 官网：[miaogu.xyz](https://www.miaogu.xyz/)（本服务的首页即官网，见 [src/site](src/site)）
 
 ## 功能
 
@@ -12,6 +12,15 @@ MDE 的云同步服务端，基于 NestJS 10 + MongoDB 8，提供账号体系与
 - **设置同步**：编辑器配置快照的云端读取 / 更新
 - **部署形态**：本地 Node、Vercel Serverless 单函数、Docker 三种方式；健康检查端点 `GET /health`
 - **官网首页**：`GET /` 返回交互式编辑器演示站点（中英双语、深浅主题）
+
+## 站点与插件 SDK
+
+Node.js 22 下执行 `npm ci`，设置 `MDE_SITE_ONLY=1` 后运行 `npm run start:dev` 可独立启动官网、在线演示、笔记和插件文档。此模式不注册登录或同步路由，健康检查中 database 为 disabled。默认模式保持原有 MongoDB、登录和同步功能。
+
+- `/docs/plugins/` 与 `/app/docs/plugins/` 提供同一份开发者文档。
+- `/api/plugins/sdk` 返回版本、协议、模块导出、控件和按权限分组的方法清单。清单里的相对文件路径基于 `/docs/plugins/`。
+- `/docs/plugins/sdk.mjs` 是可独立导入的 ESM 模块，`/docs/plugins/sdk.d.ts` 提供核心类型声明，`/docs/plugins/jsx-runtime.d.ts` 提供 TSX 控件类型。
+- 在同级 MokiDown 仓库执行 `npm run plugin:docs:sync` 更新静态站点和应用内的文档。如目录不相邻，设置 `MDE_SERVER_DIR`。在本仓库运行 `npm test` 检查各入口版本和文件是否一致。
 
 ## 快速开始
 
