@@ -29,8 +29,25 @@ describe('Plugin documentation', () => {
   function response() { const result: any = {}; for (const name of ['status','send','setHeader','redirect']) result[name] = jest.fn(() => result); return result; }
   it('serves the generated plugin documentation and stylesheet', () => {
     const res = response(); controller.getPluginDocumentation({ path: '/docs/plugins/index.html' } as any, res);
-    expect(res.status).toHaveBeenCalledWith(200); expect(res.send.mock.calls[0][0].toString()).toContain('SDK 1.3.0');
+    expect(res.status).toHaveBeenCalledWith(200); expect(res.send.mock.calls[0][0].toString()).toContain('id="playground"');
     const css = response(); controller.getPluginDocumentation({ path: '/docs/plugins/plugin-docs.css' } as any, css); expect(css.setHeader).toHaveBeenCalledWith('Content-Type', 'text/css; charset=utf-8');
+  });
+  it('serves the current SDK catalog, both documentation roots and runnable examples', () => {
+    const catalog = response();
+    controller.getPluginDocumentation({ path: '/api/plugins/sdk' } as any, catalog);
+    const sdk = JSON.parse(catalog.send.mock.calls[0][0].toString());
+    expect(sdk.components).toContain('Button');
+    for (const prefix of ['/docs/plugins/', '/app/docs/plugins/']) {
+      const index = response();
+      controller.getPluginDocumentation({ path: prefix } as any, index);
+      expect(index.send.mock.calls[0][0].toString()).toContain('SDK ' + sdk.version);
+      for (const name of ['components.html', 'components.js', 'components.css', 'practice.js', 'practice.css', 'sdk.mjs']) {
+        const asset = response();
+        controller.getPluginDocumentation({ path: prefix + name } as any, asset);
+        expect(asset.status).toHaveBeenCalledWith(200);
+        if (name.endsWith('.mjs')) expect(asset.setHeader).toHaveBeenCalledWith('Content-Type', 'application/javascript; charset=utf-8');
+      }
+    }
   });
   it('redirects the directory URL and rejects paths outside the flat documentation directory', () => {
     const canonical = response(); controller.getPluginDocumentation({ path: '/docs/plugins' } as any, canonical); expect(canonical.redirect).toHaveBeenCalledWith(308, '/docs/plugins/');

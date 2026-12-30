@@ -28,6 +28,7 @@ const SERVER_VERSION = process.env.MDE_SERVER_VERSION || '0.1.0';
 
 const CONTENT_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
@@ -53,10 +54,11 @@ export class HomeController {
     response.status(200).send(HOME_HTML);
   }
 
-  @Get(['docs/plugins', 'docs/plugins/', 'docs/plugins/*'])
+  @Get(['docs/plugins', 'docs/plugins/', 'docs/plugins/*', 'app/docs/plugins', 'app/docs/plugins/', 'app/docs/plugins/*', 'api/plugins/sdk'])
   getPluginDocumentation(@Req() request: Request, @Res() response: Response): void {
-    if (request.path === '/docs/plugins') { response.redirect(308, '/docs/plugins/'); return; }
-    const filename = request.path.replace(/^\/docs\/plugins\/?/, '') || 'index.html';
+    if (request.path.endsWith('/plugins')) { response.redirect(308, request.path + '/'); return; }
+    const filename = request.path === '/api/plugins/sdk' ? 'sdk.json'
+      : request.path.replace(/^\/(?:app\/)?docs\/plugins\/?/, '') || 'index.html';
     // The documentation build emits a flat directory; no arbitrary paths.
     if (!/^[a-zA-Z0-9_.-]+$/.test(filename) || filename.includes('..')) {
       response.status(404).send('Not found'); return;
