@@ -51,7 +51,11 @@ describe('MokiDown site without cloud storage', () => {
       await get(base + '/plugin-docs.css').expect('Content-Type', /text\/css/).expect('Cache-Control', /max-age=0/);
       expect(index.text).toContain('创建第一个插件');
       await get(base + '/practice.js').expect(404);
-      await get(base + '/structure.html').expect(200).expect(/入口文件/);
+      const structure = await get(base + '/structure.html').expect(200);
+      expect(structure.text).toContain('id="entry"');
+      expect(structure.text).toContain('data-file="src/index.ts"');
+      expect(structure.text).toContain('data-file="src/index.js"');
+      expect(structure.text).toContain('class="source-switch"');
       await get(base + '/api.html').expect(200).expect(/api-filter/);
       const example = await get(base + '/component-Button.html').expect(200).expect(/catalog-entry/);
       // 按页面实际使用的版本地址验证，新增脚本遗漏在允许列表外时立即报错。
@@ -68,6 +72,8 @@ describe('MokiDown site without cloud storage', () => {
       }
       await get(base + '/components.html').expect(200).expect(/组件/);
       await get(base + '/components.js').expect(200).expect('Content-Type', /javascript/);
+      await get(base + '/example-worker.js').expect(200).expect('Content-Type', /javascript/);
+      await get(base + '/moki-status-empty.png').expect(200).expect('Content-Type', /image\/png/);
       await get(base + '/components.css').expect(200).expect('Content-Type', /css/);
       const sdk = await get(base + '/sdk.mjs')
         .expect(200)
@@ -92,7 +98,7 @@ describe('MokiDown site without cloud storage', () => {
   });
 
   it('checks the deployed and bundled copies against the same SDK source', async () => {
-    for (const name of ['sdk.json', 'sdk.d.ts', 'jsx-runtime.d.ts', 'sdk.mjs', 'docs-theme.js', 'plugin-docs.js', 'plugin-docs.css', 'index.html', 'components.html', 'components.css', 'components.js', 'commands.html', 'component-Button.html', 'api.html']) {
+    for (const name of ['sdk.json', 'sdk.d.ts', 'jsx-runtime.d.ts', 'sdk.mjs', 'docs-theme.js', 'plugin-docs.js', 'plugin-docs.css', 'index.html', 'components.html', 'components.css', 'components.js', 'example-worker.js', 'structure.html', 'commands.html', 'component-Button.html', 'api.html']) {
       const canonical = await readFile('public/docs/plugins/' + name, 'utf8');
       for (const root of ['public/app', 'src/site', 'src/site/app']) {
         const copy = await readFile(root + '/docs/plugins/' + name, 'utf8');

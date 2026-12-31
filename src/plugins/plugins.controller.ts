@@ -13,6 +13,8 @@ const files = new Set([
   'plugin-docs.js',
   'components.html',
   'components.js',
+  'example-worker.js',
+  'moki-status-empty.png',
   'components.css',
   'plugin-docs.css',
   'app-icon.png',
