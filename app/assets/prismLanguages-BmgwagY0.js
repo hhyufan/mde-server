@@ -1,0 +1,1 @@
+import{P as t}from"./prismGlobal-DUMYcQwR.js";import"./prism-dart-B7tEt9F1.js";import"./react-vendor-BSQPVrSX.js";function r(r){try{t.highlightElement(r)}catch{}}export{t as default,r as highlightCode};

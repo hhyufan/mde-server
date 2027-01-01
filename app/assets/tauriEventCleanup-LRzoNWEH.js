@@ -1,0 +1,1 @@
+const t=Symbol.for("mokidown.tauriEventCleanup");function n(n=window.__TAURI_EVENT_PLUGIN_INTERNALS__){const e=n?.unregisterListener;"function"!=typeof e||n[t]||(n.unregisterListener=function(t,n){try{e.call(this,t,n)}catch(o){if(!(o instanceof TypeError&&/\bhandlerId\b/.test(o.message)))throw o}},n[t]=!0)}export{n as i};

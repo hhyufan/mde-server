@@ -1,0 +1,1 @@
+import{p as e,X as i}from"./index-DQL96pce.js";function s(s,t){if(!s.startsWith("@{")||!s.endsWith("}"))return;const{value:r,diagnostics:n}=e(s.slice(1));return!n.some(e=>"error"===e.severity)&&i(r)&&1===Object.keys(r).length?t.find(e=>e===r.view):void 0}function t(e){return void 0!==s(e,["collapsed"])}export{s as f,t as i};

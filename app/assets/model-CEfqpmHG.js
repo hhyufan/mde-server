@@ -1,0 +1,1 @@
+const o=o=>o%2==0?"upper":"lower";function t(o,t){const e=[],n=(o,t)=>{for(let n=o.length-1;n>=0;n--)e.push([o[n],t,n===o.length-1])};n(o,1);for(let s=e.pop();void 0!==s;s=e.pop()){const[o,e,p]=s;t(o,e,p),n(o.causes,e+1)}}function e(o){let e=0;return t(o,()=>e++),e}export{e as c,t as e,o as s};

@@ -1,0 +1,1 @@
+import{H as t,c as s}from"./parser-BM8MxJgy.js";import{d as r}from"./diagram-start-DolTXKVX.js";import{a}from"./index-DQL96pce.js";const o=/[\w-]/;function i(i,e=a(i)){const m=r(i,e);return!!i.startsWith(t,m)||i.startsWith(s,m)&&!o.test(i.charAt(m+s.length))}export{i as d};

@@ -1,0 +1,1 @@
+import{A as t}from"./chunk-5SZ2YBKG-COdvH-ep.js";function e(e,r,i){let n=t(e,[r,i]);return"number"==typeof n&&Number.isFinite(n)&&n>=0?n:void 0}var r=/^direction\s+(TB|TD|BT|LR|RL)\s*$/i;function i(t){let e=t.match(r);return e?e[1].toUpperCase():void 0}export{e,i};

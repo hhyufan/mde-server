@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>创建第一个插件 · MokiDown 插件开发</title>
+<meta name="description" content="用官方脚手架创建一个文档摘要插件。每次输入，预览区和状态栏都会更新字符数。点击按钮，就能把结果复制到剪贴板。">
+<link rel="icon" href="./app-icon.png">
+<!-- 在网络样式表返回前声明跨文档过渡，避免首帧错过注册。 -->
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+<script src="./docs-theme.js?v=4f665f25df4d"></script>
+<link rel="stylesheet" href="./plugin-docs.css?v=fafd57f9b285">
+<script src="./plugin-docs.js?v=a804113c7031" defer></script>
+
+</head>
+<body data-page="index">
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="docs-header">
+  <div class="header-inner">
+    <button id="menu-toggle" class="icon-button mobile-menu" data-tooltip aria-label="展开目录" aria-expanded="false" aria-controls="sidebar"><svg aria-hidden="true" class="glyph glyph-menu" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <a class="brand" href="./index.html"><img src="./brand.webp" alt="MokiDown" width="145" height="35"><span>插件开发</span></a>
+    <nav class="top-links" aria-label="文档分类"><a href="./index.html" aria-current="page">开发指南<span class="tab-marker" aria-hidden="true"></span></a><a href="./components.html">组件</a><a href="./api.html">API 参考</a></nav>
+    <div class="doc-search" id="doc-search" role="search">
+      <button id="search-open" data-tooltip class="icon-button" type="button" aria-label="搜索文档" aria-controls="search-panel" aria-expanded="false"><svg aria-hidden="true" class="glyph glyph-search" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg></button>
+      <div class="search-input">
+        <svg aria-hidden="true" class="glyph glyph-search" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg>
+        <input type="search" id="docs-search" role="combobox" aria-label="搜索文档" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list" aria-keyshortcuts="Control+k Meta+k /" placeholder="搜索文档" autocomplete="off" spellcheck="false">
+        <kbd>Ctrl K</kbd>
+        <button id="search-clear" data-tooltip type="button" aria-label="清空搜索" hidden><svg aria-hidden="true" class="glyph glyph-close" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
+        <button id="search-close" type="button">取消</button>
+      </div>
+      <div id="search-panel" hidden>
+        <div class="search-scopes" role="group" aria-label="搜索范围">
+          <button type="button" data-scope="all" aria-pressed="true">全部</button>
+          <button type="button" data-scope="guide" aria-pressed="false">指南</button>
+          <button type="button" data-scope="component" aria-pressed="false">组件</button>
+          <button type="button" data-scope="api" aria-pressed="false">API</button>
+          <span id="search-count" role="status"></span>
+        </div>
+        <div id="search-results" role="listbox" aria-label="搜索结果"></div>
+        <div id="search-empty" hidden><svg aria-hidden="true" class="glyph glyph-search" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg><strong>没有匹配的结果</strong><span>试试更短的关键词，或切换搜索范围。</span></div>
+        <div class="search-keys" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd>选择<kbd>↵</kbd>打开<kbd>Esc</kbd>收起</div>
+      </div>
+      <template id="search-icons"><svg aria-hidden="true" class="glyph glyph-start" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14"/></svg><svg aria-hidden="true" class="glyph glyph-package" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 20V12M3 7l9 5 9-5M7.5 4.5l9 5"/></svg><svg aria-hidden="true" class="glyph glyph-build" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg><svg aria-hidden="true" class="glyph glyph-enter" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 5v8a2 2 0 0 1-2 2H4m6-6-6 6 6 6"/></svg></template>
+    </div>
+    <div class="tools">
+      <button id="theme-toggle" class="icon-button" aria-label="切换深浅主题" data-tooltip><svg aria-hidden="true" class="glyph glyph-sun" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg aria-hidden="true" class="glyph glyph-moon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 13a9 9 0 0 1-10-10A9.3 9.3 0 1 0 21 13Z"/></svg></button>
+      <a class="icon-button" href="https://github.com/hhyufan/mokidown-plugins" target="_blank" rel="noopener" aria-label="官方插件仓库" data-tooltip><svg aria-hidden="true" class="glyph glyph-github" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="currentColor"><path d="M12 1C5.9 1 1 6 1 12.1c0 4.9 3.1 9 7.5 10.5.55.1.75-.24.75-.53v-2.06c-3.07.67-3.72-1.3-3.72-1.3-.5-1.3-1.22-1.64-1.22-1.64-1-.68.08-.67.08-.67 1.1.08 1.69 1.14 1.69 1.14.98 1.7 2.58 1.21 3.21.92.1-.72.39-1.21.7-1.5-2.45-.28-5.02-1.24-5.02-5.5 0-1.22.43-2.22 1.14-3-.11-.28-.49-1.42.11-2.96 0 0 .93-.3 3.03 1.14a10.27 10.27 0 0 1 5.51 0c2.1-1.44 3.03-1.14 3.03-1.14.6 1.54.22 2.68.11 2.96.72.78 1.14 1.78 1.14 3 0 4.27-2.58 5.21-5.03 5.49.4.34.75 1.02.75 2.06v3.06c0 .3.2.64.76.53A11.09 11.09 0 0 0 23 12.1C23 6 18.1 1 12 1Z"/></svg></a>
+    </div>
+  </div>
+</header>
+<div class="docs-layout">
+  <aside class="docs-sidebar" id="sidebar" aria-label="文档导航">
+    <nav class="mobile-sections" aria-label="分类"><a href="./index.html" aria-current="page">开发指南<span class="tab-marker" aria-hidden="true"></span></a><a href="./components.html">组件</a><a href="./api.html">API 参考</a></nav>
+    <nav class="side-nav"><div class="nav-group"><svg aria-hidden="true" class="glyph glyph-start" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14"/></svg>开始使用</div><a href="./index.html" aria-current="page">创建第一个插件</a><a href="./scaffold.html">脚手架与模板</a><a href="./structure.html">项目结构</a><a href="./manifest.html">清单与权限</a><div class="nav-group"><svg aria-hidden="true" class="glyph glyph-build" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>插件开发</div><a href="./commands.html">命令与事件</a><a href="./editor.html">文档与选区</a><a href="./inline-completion.html">内联补全与设置</a><a href="./ui.html">状态栏与差异操作</a><a href="./lifecycle.html">生命周期</a><a href="./resources.html">目录、存储与请求</a><a href="./integrations.html">图片、任务与版本</a><a href="./bridge.html">视图通信与兼容</a><div class="nav-group"><svg aria-hidden="true" class="glyph glyph-layout" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h18v16H3zM3 9h18M10 9v11"/></svg>界面与样式</div><a href="./views.html">自定义视图</a><a href="./file-view.html">从扩展名到预览</a><a href="./presentation.html">文件筛选与行尾</a><a href="./locations.html">工作台插槽</a><a href="./agent.html">编写侧栏助手</a><a href="./drawing.html">薄涂、蒙版与高亮</a><a href="./syntax.html">Markdown 语法与分析</a><a href="./blocks.html">文档界面块</a><a href="./styles.html">Markdown 样式</a><div class="nav-group"><svg aria-hidden="true" class="glyph glyph-package" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 20V12M3 7l9 5 9-5M7.5 4.5l9 5"/></svg>发布与维护</div><a href="./distribution.html">打包与分发</a><a href="./troubleshooting.html">排查问题</a></nav>
+    <div class="sdk-version"><svg aria-hidden="true" class="glyph glyph-package" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 20V12M3 7l9 5 9-5M7.5 4.5l9 5"/></svg> SDK 2.6.0</div>
+  </aside>
+  <button id="scrim" aria-label="关闭目录" hidden></button>
+  <main id="content" tabindex="-1">
+    <div class="crumbs"><a href="./index.html">开发指南</a><svg aria-hidden="true" class="glyph glyph-next" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 6 6 6-6 6"/></svg>开始使用</div>
+    <article class="guide"><header class="intro">
+  <div>
+    <h1>创建第一个插件</h1>
+    <p>用官方脚手架创建一个文档摘要插件。每次输入，预览区和状态栏都会更新字符数。点击按钮，就能把结果复制到剪贴板。</p>
+  </div>
+  <svg xmlns="http://www.w3.org/2000/svg" class="plugin-art" viewBox="0 0 214 148" fill="none" aria-hidden="true">
+<defs>
+  <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.15" fill="#719efa"></circle></pattern>
+  <linearGradient id="puzzle" x1="0" y1="0" x2=".75" y2="1"><stop stop-color="#77baff"></stop><stop offset="1" stop-color="#4375f5"></stop></linearGradient>
+</defs>
+<ellipse cx="103" cy="77" rx="91" ry="58" fill="url(#dots)" opacity=".35"></ellipse>
+<ellipse cx="108" cy="79" rx="102" ry="29" transform="rotate(-24 108 79)" stroke="#79a4ff" stroke-width="1.5" opacity=".58"></ellipse>
+<g stroke-linejoin="round" stroke-linecap="round">
+  <g transform="rotate(-12 108 80)">
+    <path d="M65 52q0-10 10-10h19c4 0 5-3 3-7a13 13 0 1 1 23 0c-2 4 0 7 4 7h16q10 0 10 10v16c0 5 3 6 7 4a13 13 0 1 1 0 23c-4-2-7-1-7 4v15q0 10-10 10h-16c-4 0-6-3-4-7a13 13 0 1 0-23 0c2 4 1 7-3 7H75q-10 0-10-10V98c0-4 3-6 7-4a13 13 0 1 0 0-23c-4 2-7 0-7-4Z" fill="url(#puzzle)" stroke="#457cfa" stroke-width="2"></path>
+    <path d="m104 69-9 9 9 9m23-18 9 9-9 9m-16 4 9-26" stroke="white" stroke-width="5"></path>
+  </g>
+  <path d="M43 33q1 10 11 12-10 1-11 11-2-10-12-11 10-2 12-12" fill="#ffda75" stroke="#f2b549" stroke-width="2"></path>
+  <path d="M179 104q1 8 9 9-8 2-9 10-2-8-9-10 7-1 9-9" fill="#91b9ff" stroke="#5382f2" stroke-width="2"></path>
+  <circle cx="28" cy="122" r="4.4" fill="#80b4ff"></circle><circle cx="185" cy="30" r="5" fill="#f1f8ff" stroke="#729bfd" stroke-width="2"></circle>
+  <path d="M153 14v11m-5.5-5.5h11M14 70v7m-3.5-3.5h7" stroke="#689eff" stroke-width="2.3"></path>
+</g>
+</svg>
+</header>
+<div class="requirements"><span>准备工作</span><a href="https://nodejs.org/zh-cn/download" target="_blank" rel="noopener">Node.js 22.13+</a><i></i>npm<i></i>Git<i></i>MokiDown 桌面端</div>
+<h2 id="create">创建项目</h2>
+<p>在准备存放项目的目录里打开终端。推荐使用 <a href="https://github.com/hhyufan/create-mokidown-plugin" target="_blank" rel="noopener">MokiDown 插件工坊</a>，在命令栏选择 TS + DI 或 JavaScript，然后复制命令。各代码块可以独立切换。</p>
+<div class="command-tabs code-block"><div class="code-header"><span class="file-tabs"><button type="button" data-tab="0" aria-pressed="true">npx</button><button type="button" data-tab="1" aria-pressed="false">npm create</button><button type="button" data-tab="2" aria-pressed="false">本地源码</button></span><div class="source-switch" role="group" aria-label="示例源码架构"><button type="button" data-choose="di" aria-pressed="true">TS + DI</button><button type="button" data-choose="js" aria-pressed="false">JavaScript</button></div><button data-copy="" aria-label="复制代码" data-tooltip=""><svg aria-hidden="true" class="glyph glyph-copy" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM4 15q-1 0-1-2V5q0-2 2-2h8q2 0 2 2"></path></svg><svg aria-hidden="true" class="glyph glyph-check" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 12 5 5L20 6"></path></svg></button></div>
+<pre data-file="npx" data-lang="bash" data-create=""><code><span data-arch="di">npx <span class="token parameter variable">--yes</span> github:hhyufan/create-mokidown-plugin studio local.studio <span class="token parameter variable">-l</span> ts <span class="token parameter variable">--di</span></span><span data-arch="js">npx <span class="token parameter variable">--yes</span> github:hhyufan/create-mokidown-plugin studio local.studio <span class="token parameter variable">-l</span> js</span></code></pre>
+<pre data-file="npm create" data-lang="bash" data-create="" hidden=""><code><span data-arch="di"><span class="token function">npm</span> create <span class="token parameter variable">--yes</span> github:hhyufan/mokidown-plugin -- studio local.studio <span class="token parameter variable">-l</span> ts <span class="token parameter variable">--di</span></span><span data-arch="js"><span class="token function">npm</span> create <span class="token parameter variable">--yes</span> github:hhyufan/mokidown-plugin -- studio local.studio <span class="token parameter variable">-l</span> js</span></code></pre>
+<pre data-file="本地源码" data-lang="bash" data-create="" hidden=""><code><span data-arch="di"><span class="token comment"># 在 MokiDown 源码根目录中运行</span>
+<span class="token function">npm</span> ci
+<span class="token function">npm</span> run plugin:create -- studio local.studio <span class="token parameter variable">-l</span> ts <span class="token parameter variable">--di</span></span><span data-arch="js"><span class="token comment"># 在 MokiDown 源码根目录中运行</span>
+<span class="token function">npm</span> ci
+<span class="token function">npm</span> run plugin:create -- studio local.studio <span class="token parameter variable">-l</span> js</span></code></pre>
+</div>
+<p>这里的 <code>studio</code> 是新建的目录，<code>local.studio</code> 是插件 ID。TypeScript 使用 SDK 模块和构造器注入，开启类型检查。JavaScript 用组合函数装配服务和 JSX 视图，无需配置注入容器。两个项目都包含可直接打开的 <code>example.mnote</code>。</p>
+<details class="tip"><summary>想自己选择模板？</summary>
+<p>运行下面的命令，用方向键选择语言，按回车确认，选择 TypeScript 时会询问是否使用 DI 模板，默认选“是”。JavaScript 会跳过这一步。项目目录填 <code>studio</code>。</p>
+<div class="code-block"><div class="code-header"><svg aria-hidden="true" class="glyph glyph-terminal" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 5 7 7-7 7m9 0h7"></path></svg><span class="code-path">Terminal</span><button data-copy="" aria-label="复制代码" data-tooltip=""><svg aria-hidden="true" class="glyph glyph-copy" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM4 15q-1 0-1-2V5q0-2 2-2h8q2 0 2 2"></path></svg><svg aria-hidden="true" class="glyph glyph-check" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 12 5 5L20 6"></path></svg></button></div><pre data-file="Terminal"><code>npx <span class="token parameter variable">--yes</span> github:hhyufan/create-mokidown-plugin</code></pre></div>
+<p>TypeScript 也能通过 <code>--no-di</code> 保留类型检查并采用组合函数。只需要一条命令可以用 <code>command</code>，需要编辑选区可以用 <code>reading</code>，给 Markdown 换排版可选 <code>style</code>。详见<a href="./scaffold.html">脚手架与模板</a>。</p></details>
+<h2 id="start">启动开发服务</h2>
+<p>进入刚生成的项目，安装依赖并校验插件。最后一条命令会启动本地服务，开发期间请保持终端打开。</p>
+<div class="code-block"><div class="code-header"><svg aria-hidden="true" class="glyph glyph-terminal" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 5 7 7-7 7m9 0h7"></path></svg><span class="code-path">Terminal</span><button data-copy="" aria-label="复制代码" data-tooltip=""><svg aria-hidden="true" class="glyph glyph-copy" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM4 15q-1 0-1-2V5q0-2 2-2h8q2 0 2 2"></path></svg><svg aria-hidden="true" class="glyph glyph-check" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 12 5 5L20 6"></path></svg></button></div><pre data-file="Terminal"><code><span class="token builtin class-name">cd</span> studio
+<span class="token function">npm</span> <span class="token function">install</span>
+<span class="token function">npm</span> run check
+<span class="token function">npm</span> run dev</code></pre></div>
+<p>终端会打印一个本机地址，例如 <code>http://127.0.0.1:3141/package</code>。复制你终端里的完整地址，保留末尾的 <code>/package</code>。</p>
+<h2 id="connect">在编辑器里连接</h2>
+<ol class="instructions"><li>打开 MokiDown，进入 <strong>设置 → 插件 → 插件开发</strong>。</li>
+<li>粘贴开发服务地址，连接并确认模板申请的权限。</li>
+<li>打开 <code>studio/example.mnote</code>。左边是正文，右边是插件生成的摘要。</li></ol>
+<p>如果已经安装了同一 ID 的插件，连接成功后，列表里的启停按钮会变成<strong>开发中</strong>，卡片显示开发包版本。点击它可以定位到对应的开发服务。关闭开关会停止开发版和自动重载，并恢复本地版原来的启用状态。如果没有安装本地版，临时插件会从列表消失。重新打开开关即可继续调试，点击<strong>断开</strong>则移除开发连接。两个版本共用插件设置。</p>
+<div class="note"><strong>验证插件是否生效</strong><p>将示例正文替换为 <code>Moki 📝</code>。预览区应显示「正文共 5 个字符」，因为模板会忽略空白。点击「复制字符数」，粘贴到空白行应该得到 <code>5</code>。</p></div>
+<h2 id="change">修改第一行代码</h2>
+<p>打开下方标注的服务文件，替换 <code>count</code>。TypeScript 替换类中的方法，JavaScript 替换对象属性并保留末尾的逗号和后面的 <code>copy</code> 方法。</p>
+<div class="code-block"><div class="code-header"><svg aria-hidden="true" class="glyph glyph-build" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"></path></svg><span data-arch="di" class="code-path">src/services/stats.service.ts</span><span data-arch="js" class="code-path">src/services/stats.js</span><div class="source-switch" role="group" aria-label="示例源码架构"><button type="button" data-choose="di" aria-pressed="true">TS + DI</button><button type="button" data-choose="js" aria-pressed="false">JavaScript</button></div><button data-copy="" aria-label="复制代码" data-tooltip=""><svg aria-hidden="true" class="glyph glyph-copy" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM4 15q-1 0-1-2V5q0-2 2-2h8q2 0 2 2"></path></svg><svg aria-hidden="true" class="glyph glyph-check" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 12 5 5L20 6"></path></svg></button></div><pre data-arch="di" data-file="src/services/stats.service.ts"><code><span class="token comment">/** 只忽略开头和结尾的空白。 */</span>
+<span class="token function">count</span><span class="token punctuation">(</span>source<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> <span class="token builtin">Array</span><span class="token punctuation">.</span><span class="token function">from</span><span class="token punctuation">(</span>source<span class="token punctuation">.</span><span class="token function">trim</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span>length<span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre><pre data-arch="js" data-file="src/services/stats.js" data-lang="javascript"><code><span class="token comment">/** 只忽略开头和结尾的空白。 */</span>
+<span class="token function-variable function">count</span><span class="token operator">:</span> <span class="token punctuation">(</span><span class="token parameter">source</span><span class="token punctuation">)</span> <span class="token operator">=&gt;</span> Array<span class="token punctuation">.</span><span class="token function">from</span><span class="token punctuation">(</span>source<span class="token punctuation">.</span><span class="token function">trim</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span>length<span class="token punctuation">,</span></code></pre></div>
+
+<p>保存后等开发服务重载。再把示例正文改成 <code>Moki 📝</code>，这次应该得到 <code>6</code>。<code>trim()</code> 只移除两端的空白，中间的空格现在也算一个字符。预览和状态栏同时变化，因为它们共享一个统计服务。</p>
+<h2 id="build">生成安装包</h2>
+<p>用 <kbd>Ctrl</kbd> + <kbd>C</kbd> 停止开发服务，运行构建命令。</p>
+<div class="code-block"><div class="code-header"><svg aria-hidden="true" class="glyph glyph-terminal" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 5 7 7-7 7m9 0h7"></path></svg><span class="code-path">Terminal</span><button data-copy="" aria-label="复制代码" data-tooltip=""><svg aria-hidden="true" class="glyph glyph-copy" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM4 15q-1 0-1-2V5q0-2 2-2h8q2 0 2 2"></path></svg><svg aria-hidden="true" class="glyph glyph-check" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 12 5 5L20 6"></path></svg></button></div><pre data-file="Terminal"><code><span class="token function">npm</span> run build</code></pre></div>
+<p>在 <code>releases/plugins/</code> 找到生成的 <code>.mokiplugin.json</code> 文件。断开开发连接后可以直接导入这个文件。接下来可以了解<a href="./structure.html">入口怎样组合模块</a>，或挑一个<a href="./components.html">界面组件</a>改造摘要视图。</p></article>
+    <nav class="pager" aria-label="章节翻页"><span></span><a href="./scaffold.html"><svg aria-hidden="true" class="glyph glyph-arrow" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16m-6-6 6 6-6 6"/></svg><span><small>下一章</small>脚手架与模板</span></a></nav>
+  </main>
+  <aside class="page-contents" aria-label="章节提纲">
+    <div class="outline-title"><svg aria-hidden="true" class="glyph glyph-toc" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg>本页目录</div>
+    <nav id="page-outline"><a href="#create">创建项目</a><a href="#start">启动开发服务</a><a href="#connect">在编辑器里连接</a><a href="#change">修改第一行代码</a><a href="#build">生成安装包</a></nav>
+    <div class="related">
+      <a href="https://github.com/hhyufan/create-mokidown-plugin" target="_blank" rel="noopener"><svg aria-hidden="true" class="glyph glyph-terminal" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 5 7 7-7 7m9 0h7"/></svg>官方脚手架 <svg aria-hidden="true" class="glyph glyph-external" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <a href="https://github.com/hhyufan/mokidown-plugins" target="_blank" rel="noopener"><svg aria-hidden="true" class="glyph glyph-github" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="currentColor"><path d="M12 1C5.9 1 1 6 1 12.1c0 4.9 3.1 9 7.5 10.5.55.1.75-.24.75-.53v-2.06c-3.07.67-3.72-1.3-3.72-1.3-.5-1.3-1.22-1.64-1.22-1.64-1-.68.08-.67.08-.67 1.1.08 1.69 1.14 1.69 1.14.98 1.7 2.58 1.21 3.21.92.1-.72.39-1.21.7-1.5-2.45-.28-5.02-1.24-5.02-5.5 0-1.22.43-2.22 1.14-3-.11-.28-.49-1.42.11-2.96 0 0 .93-.3 3.03 1.14a10.27 10.27 0 0 1 5.51 0c2.1-1.44 3.03-1.14 3.03-1.14.6 1.54.22 2.68.11 2.96.72.78 1.14 1.78 1.14 3 0 4.27-2.58 5.21-5.03 5.49.4.34.75 1.02.75 2.06v3.06c0 .3.2.64.76.53A11.09 11.09 0 0 0 23 12.1C23 6 18.1 1 12 1Z"/></svg>插件源码 <svg aria-hidden="true" class="glyph glyph-external" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    </div>
+  </aside>
+</div>
+</body>
+</html>
