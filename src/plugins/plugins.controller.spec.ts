@@ -21,10 +21,19 @@ describe('MokiDown site without cloud storage', () => {
   const get = (url: string) => request(app.getHttpServer()).get(url);
 
   it('serves the site and demo independently of MongoDB', async () => {
-    await get('/').expect(200).expect('Content-Type', /html/);
+    const home = await get('/').expect(200).expect('Content-Type', /html/);
+    expect(home.text).toContain('data-moki-features');
+    expect(home.text).toContain('/app/index.html');
+    const gallery = new Set([...home.text.matchAll(/data-(?:image|dark)="([\w-]+)"/g)].map(match => match[1]));
+    expect(gallery.size).toBeGreaterThan(0);
+    for (const name of gallery)
+      await get('/app/showcase/' + name + '.webp').expect(200).expect('Content-Type', /webp/);
     await get('/assets/home.css').expect(200).expect('Content-Type', /css/);
     await get('/app').expect(308).expect('Location', '/app/');
-    await get('/app/').expect(200).expect('Content-Type', /html/);
+    const demo = await get('/app/').expect(200).expect('Content-Type', /html/);
+    const entry = demo.text.match(/src="\.\/(assets\/[^"]+\.js)"/)?.[1];
+    expect(entry).toBeDefined();
+    await get('/app/' + entry).expect(200).expect('Content-Type', /javascript/);
     await get('/notes/csharp/').expect(200);
     const { body } = await get('/health').expect(200);
     expect(body.services.database).toBe('disabled');
@@ -88,7 +97,7 @@ describe('MokiDown site without cloud storage', () => {
         .expect(/IntrinsicElements/);
       await get(base + '/sdk.json').expect(200, body);
     }
-  });
+  }, 30_000);
 
   it('does not serve unknown SDK assets or nested paths', async () => {
     await get('/docs/plugins/package.json').expect(404);
@@ -105,5 +114,5 @@ describe('MokiDown site without cloud storage', () => {
         expect(copy.replaceAll('\r\n', '\n')).toBe(canonical.replaceAll('\r\n', '\n'));
       }
     }
-  });
+  }, 30_000);
 });

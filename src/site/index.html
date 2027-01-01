@@ -6,144 +6,21 @@
     <meta name="theme-color" content="#f5f5f7" />
     <meta
       name="description"
-      content="MokiDown 是一款专注写作体验的跨平台 Markdown 编辑器，支持实时预览、工作区管理与可选云同步。"
+      content="用 MokiDown 编辑本地 Markdown 和项目代码。所见即所得、分栏预览、Mermaid、知识树、Git 对比和语言服务。打开在线示例或下载桌面版。"
     />
-    <title>MokiDown · 专注写作，清晰表达</title>
+    <title>MokiDown · 本地 Markdown 与代码编辑器</title>
     <link rel="icon" type="image/png" sizes="512x512" href="/assets/app-icon.png" />
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/assets/app-icon.png" />
-    <link rel="stylesheet" href="/assets/home.css" />
-    <link rel="stylesheet" href="/assets/moki-site.css" />
+    <link rel="stylesheet" href="/assets/home.css?v=workspace-2" />
+    <link rel="stylesheet" href="/assets/moki-site.css?v=workspace-2" />
     <script>
       // Some bundled editor dependencies read the bare Node global while their
       // modules initialise; the site runs in a browser, so provide the shim.
       window.process = { env: { NODE_ENV: 'production' } };
     </script>
-    <script src="/assets/moki-site.js" defer></script>
-    <script src="/assets/home-next.js?v=87fe6f7c5476" defer></script>
-    <style>
-      /* The live editor replaces the old simulated window but keeps the hero
-         frame's rounded surface and size. */
-      .demo-frame--live {
-        display: flex;
-        align-items: stretch;
-        padding: 0;
-      }
-      .moki-live-editor {
-        flex: 1 1 auto;
-        min-width: 0;
-        height: 100%;
-      }
-      .moki-live-editor .demo-body {
-        height: 100%;
-      }
-      .moki-live-editor .demo-brand__text {
-        display: flex;
-        flex-direction: column;
-        line-height: 1.25;
-      }
-      .moki-live-editor .demo-brand__text strong {
-        font-size: 14px;
-        font-weight: 600;
-      }
-      .moki-live-editor .demo-brand__text small {
-        color: var(--text-sec);
-        font-size: 10px;
-        font-weight: 400;
-      }
-      .moki-live-editor .workspace {
-        flex: 1;
-        min-height: 0;
-      }
-      .moki-live-pane {
-        flex: 1;
-        min-width: 0;
-        min-height: 0;
-        overflow: auto;
-      }
-      .moki-live-pane > .md-preview {
-        min-height: 100%;
-        padding: 24px 34px;
-      }
-      .moki-split {
-        display: flex;
-        width: 100%;
-        height: 100%;
-      }
-      .moki-split__editor,
-      .moki-split .preview-pane {
-        flex: 1;
-        min-width: 0;
-        overflow: auto;
-      }
-      .moki-split .preview-pane {
-        border-left: 1px solid var(--border);
-      }
-      .moki-source {
-        width: 100%;
-        height: 100%;
-        border: 0;
-        outline: 0;
-        resize: none;
-        padding: 18px 22px;
-        background: var(--surface);
-        color: var(--text);
-        font: 13px/1.75 'JetBrains Mono', monospace;
-        white-space: pre;
-      }
-      .moki-live-editor .demo-github {
-        width: 26px;
-        height: 26px;
-        flex: 0 0 26px;
-        display: grid;
-        place-items: center;
-        border-radius: 6px;
-        color: var(--text-sec);
-        transition: color 0.15s, background 0.15s;
-      }
-      .moki-live-editor .demo-github:hover {
-        color: var(--text);
-        background: var(--hover);
-      }
-      .moki-live-editor .demo-github svg {
-        width: 16px;
-        height: 16px;
-        fill: currentColor;
-      }
-      .demo-app-frame {
-        width: 100%;
-        height: 100%;
-        border: 0;
-        display: block;
-        background: var(--surface);
-      }
-      .product-story .feature-sections {
-        margin-top: 34px;
-      }
-      .feature-block-host {
-        scroll-margin-top: 80px;
-      }
-      .brand { display: inline-flex; align-items: center; gap: 10px; }
-      .brand__icon { width: 32px; height: 32px; border-radius: 8px; display: block; }
-      .brand__wordmark { height: 20px; width: auto; display: block; }
-      .site-footer .brand { margin-bottom: 8px; }
-      .site-footer .brand__icon { width: 26px; height: 26px; }
-      .site-footer .brand__wordmark { height: 16px; }      /* Reserve only the first screen; the React pager then grows the document
-         naturally (no fixed 5-screen placeholder, no extra scroll range). */
-      [data-moki-features] {
-        min-height: 100svh;
-      }
-
-    </style>
-    <script>
-      // Always open on the first pager screen. A leftover #demo hash (from the
-      // "TRY IT NOW" nav link) or restored scroll position used to land on the
-      // last screen first and then jump back.
-      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-      if (location.hash === '#demo' || location.hash === '#why-mde') {
-        history.replaceState(null, '', location.pathname + location.search);
-      }
-      window.scrollTo(0, 0);    </script>
+    <script src="/assets/moki-site.js?v=workspace-2" defer></script>
+    <script src="/assets/home-next.js?v=workspace-2" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -152,7 +29,7 @@
         <img class="brand__wordmark" src="/assets/mokidown-wordmark.webp" alt="MokiDown" />
       </a>
       <nav class="header-nav" aria-label="主导航">
-        <a href="#top" data-scroll="#demo">TRY IT NOW</a><a href="#top" data-scroll="#why-mde">HOW MokiDown WORKS</a><a href="/docs/plugins/">PLUGIN DOCS</a>
+        <a href="#why-mde">编辑功能</a><a href="#demo">在线体验</a><a href="/docs/plugins/">插件文档</a>
       </nav>
       <div class="header-actions">
         <button class="language-button" id="language-toggle" type="button" aria-label="切换语言" title="切换语言">
@@ -170,7 +47,7 @@
             <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z" />
           </svg>
         </button>
-        <a class="header-github" href="https://github.com/hhyufan/mde-tauri" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">
+        <a class="header-github" href="https://github.com/hhyufan/mokidown" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.24c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.27 3.38.97.1-.75.4-1.27.74-1.56-2.57-.29-5.28-1.29-5.28-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18A10.9 10.9 0 0 1 12 6.12c.98 0 1.95.13 2.87.38 2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.4-2.71 5.38-5.29 5.67.42.36.78 1.06.78 2.14v3.28c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z" />
           </svg>
@@ -179,41 +56,50 @@
     </header>
 
     <main id="top">
-
-
-      <section class="product-story section-shell" id="why-mde" aria-labelledby="product-story-title">
-
-        <div data-moki-features></div>
-      </section>
-    <section class="hero-demo section-shell" id="demo">
-        <div class="hero-demo__intro">
-          <div class="hero-demo__title">
-            <span class="section-kicker">TRY IT NOW</span>
-            <h1>所见即所得的 Markdown 编辑器</h1>
+      <section class="intro shell" aria-labelledby="intro-title">
+        <div class="intro-copy">
+          <div class="overline"><b aria-hidden="true">#</b> MokiDown</div>
+          <h1 id="intro-title"><span>本地 Markdown</span> <em>与代码编辑器</em></h1>
+          <p>打开一个文件夹，把笔记和源码放在一起。边写边看排版，在文档里运行代码，再用 Git 对比每一次修改。</p>
+          <div class="cta">
+            <a class="main-link" href="https://github.com/hhyufan/mokidown/releases/latest">下载桌面版</a>
+            <a class="alt-link" href="#demo">在线体验</a>
           </div>
-          <div class="hero-demo__details">
-            <p>这是 MokiDown 的轻量预览；桌面端提供完整的工作区与编辑体验。</p>
-            <div class="hero-demo__actions">
-              <a class="button button--primary" href="https://github.com/hhyufan/mde-tauri/releases" target="_blank" rel="noreferrer">获取桌面版</a>
-              <a class="button button--quiet" href="https://github.com/hhyufan/mde-tauri" target="_blank" rel="noreferrer">GitHub</a>
-            </div>
+          <small>Windows · macOS · Linux · <a href="https://github.com/hhyufan/mokidown/blob/main/docs/platform-builds.md">Android</a></small>
+        </div>
+        <div class="gallery">
+          <a class="gallery-image" href="/app/showcase/editor.webp" target="_blank" rel="noopener">
+            <img width="1600" height="1000" fetchpriority="high" src="/app/showcase/editor.webp" alt="分栏预览"/>
+          </a>
+          <div class="gallery-controls" role="group" aria-label="界面截图">
+            <button type="button" data-image="welcome-light" data-dark="welcome-dark" aria-pressed="false">工作区</button>
+            <button type="button" data-image="editor" data-dark="editor-dark" aria-pressed="true">分栏预览</button>
+            <button type="button" data-image="diagram" aria-pressed="false">图表</button>
+            <button type="button" data-image="search-results" aria-pressed="false">搜索</button>
+            <button type="button" data-image="language-hover" aria-pressed="false">悬停文档</button>
+            <button type="button" data-image="comparison" aria-pressed="false">对比</button>
+            <button type="button" data-image="tree" aria-pressed="false">知识树</button>
+            <button type="button" data-image="plugins" aria-pressed="false">插件</button>
           </div>
         </div>
-
-
-        <div class="demo-frame demo-frame--live"><iframe class="demo-app-frame" src="/app/index.html" title="MokiDown 实时预览"></iframe></div>
-
-
-    <footer class="site-footer section-shell">
-      <div class="brand"><img class="brand__icon" src="/assets/mokidown-icon.png" alt="" /><img class="brand__wordmark" src="/assets/mokidown-wordmark.webp" alt="MokiDown" /></div>
-      <p>本地优先、所见即所得的 Markdown 写作工作台。</p>
-      <div>
-        <a href="https://github.com/hhyufan/mde-tauri" target="_blank" rel="noreferrer">桌面端</a>
-        <a href="https://github.com/hhyufan/mde-server" target="_blank" rel="noreferrer">服务端</a>
-      </div>
+      </section>
+      <section id="why-mde" aria-label="编辑功能"><div data-moki-features></div></section>
+      <section id="demo" class="shell">
+        <div class="demo-intro">
+          <div>
+            <h2>在浏览器里试写</h2>
+            <p>点击「打开示例笔记」，修改表格、任务和流程图。文件访问取决于浏览器授权。运行本地代码、使用 Git 和语言服务需要桌面版。</p>
+          </div>
+          <a class="main-link" href="/app/" target="_blank" rel="noopener">在新窗口打开</a>
+        </div>
+        <iframe loading="lazy" class="demo-app-frame" src="/app/index.html" title="MokiDown 在线编辑器"></iframe>
+      </section>
+    </main>
+    <footer class="site-footer shell">
+      <span>MokiDown · GPL-3.0-only</span>
+      <a href="https://github.com/hhyufan/mokidown">GitHub</a>
+      <a href="https://github.com/hhyufan/mokidown/releases">发行记录</a>
+      <a href="https://github.com/hhyufan/mokidown/issues">报告问题</a>
     </footer>
-  </section>
-</main>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </body>
 </html>
