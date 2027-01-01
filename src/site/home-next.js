@@ -3,6 +3,19 @@
 (function () {
   var root = document.documentElement;
   var frame = document.querySelector('.demo-app-frame');
+  // 桌面演示沿用应用默认的窗口尺寸，输入坐标与画面一起等比缩放。竖屏直接使用移动布局。
+  if (frame && 'ResizeObserver' in window) {
+    var demoWindow = frame.parentElement;
+    var fitDemo = new ResizeObserver(function (entries) {
+      var size = entries[0].contentRect;
+      // 短竖屏保留足够的布局高度，避免欢迎页下方操作落在状态栏后面。
+      var mobile = window.matchMedia('(orientation:portrait)').matches;
+      var scale = mobile ? Math.min(1, size.height / 620) : Math.min(size.width / 1200, size.height / 800);
+      demoWindow.style.setProperty('--demo-scale', scale);
+      demoWindow.toggleAttribute('data-scaled', scale > 0 && scale !== 1);
+    });
+    fitDemo.observe(demoWindow);
+  }
   var EN = {
   "编辑功能": "Features",
   "在线体验": "Try online",
