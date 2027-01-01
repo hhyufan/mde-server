@@ -3,7 +3,12 @@ import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { SiteAssets } from './site-assets';
 
-const brand = new Set(['mokidown-icon.png', 'mokidown-wordmark.webp', 'app-icon.png']);
+const brand = new Set([
+  'mokidown-icon.png',
+  'mokidown-wordmark.webp',
+  'app-icon.png',
+  'moki-day-night-bust.png',
+]);
 const scripts = new Set(['home.css', 'home.js', 'home-next.js', 'moki-site.css', 'moki-site.js']);
 const notes = new Set([
   'notes.css',
