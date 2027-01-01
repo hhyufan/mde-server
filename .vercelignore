@@ -6,3 +6,6 @@ dist
 *.log
 .DS_Store
 Dockerfile
+
+# Vercel 直接提供 public/app，避免 Nest 再复制一份在线编辑器到函数包中。
+src/site/app/
