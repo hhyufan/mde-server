@@ -1,0 +1,1 @@
+import{r as e}from"./react-vendor-BSQPVrSX.js";function t(t){const[n,a]=e.useState(null),u=e.useCallback(()=>a(null),[]),l=e.useCallback((e,t,n)=>{e.preventDefault(),e.stopPropagation(),a({x:e.clientX,y:e.clientY,items:t,variant:n})},[]);return e.useEffect(u,[u,t]),{menu:n,openMenu:l,closeMenu:u}}export{t as u};

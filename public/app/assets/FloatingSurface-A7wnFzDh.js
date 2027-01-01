@@ -1,0 +1,1 @@
+import{r,j as a,b as o}from"./react-vendor-BSQPVrSX.js";const t=r.forwardRef(function({as:r="div",portal:t=!1,...e},s){const c=a.jsx(r,{...e,ref:s,"data-moki-surface":""});return t?o.createPortal(c,!0===t?document.body:t):c});export{t as F};

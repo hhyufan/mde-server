@@ -1,0 +1,1 @@
+const A=["Very High","High","Low","Very Low"],N=new Set(A),a=new Set([...A,"Medium"]),s=A=>N.has(A),_=A=>a.has(A),e="KANBAN_ITEM_WITHOUT_COLUMN",B="KANBAN_DECORATION_BEFORE_ITEM",E="KANBAN_DATA_EMPTY",I="KANBAN_SHAPE",O="KANBAN_CONFIG_IGNORED",T="KANBAN_PRIORITY";export{A as B,E as K,I as a,e as b,B as c,O as d,_ as e,T as f,s as i};

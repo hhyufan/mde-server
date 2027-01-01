@@ -1,0 +1,1 @@
+import{i as s,n as t}from"./model-3XPGbUho.js";function e(e){const o=new Map;for(const{targets:n,properties:r}of e.styles){const e=s(n),a=o.get(e);a?Object.assign(a,r):o.set(e,Object.assign(t(),r))}return o}export{e as v};

@@ -1,0 +1,1 @@
+import{z as e}from"./index-DqUpR874.js";function t(t){const o=t.themeVariables,n=new Set;if("object"!=typeof o||null===o)return n;for(const[r,i]of Object.entries(o))"string"==typeof i&&void 0!==e(i)&&n.add(r);return n}export{t as a};

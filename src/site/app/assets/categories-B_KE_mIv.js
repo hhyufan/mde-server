@@ -1,0 +1,1 @@
+import{K as e}from"./tokens-BQbCg_dx.js";const t=Object.freeze({[e.EOF]:"Other",[e.Newline]:"Other",[e.Comment]:"Comment",[e.Directive]:"Meta",[e.Space]:"Other",[e.Error]:"Other"});function r(e,r){const o={...t};for(const t of Object.keys(r))o[e[t]]=r[t];return Object.freeze(o)}export{r as k};

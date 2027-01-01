@@ -1,0 +1,1 @@
+import{u as e}from"./shallow-_N9NSJwT.js";import{u as i}from"./tauriInvoke-DHdBQsh7.js";function o(o){return i(e(e=>o??{fontSize:e.previewZoomSync?e.fontSize:e.previewFontSize||e.fontSize,lineHeight:e.previewZoomSync?e.lineHeight:e.previewLineHeight||e.lineHeight}))}export{o as u};

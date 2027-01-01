@@ -1,0 +1,1 @@
+import{e}from"./entities-CGAseqtX.js";function r(r){return r.includes("ﬂ")||r.includes("¶ß")?r.replace(/ﬂ°(?!°)(\w+)¶ß/g,(r,c)=>e(`&${c};`,0)?r:`#${c};`).replace(/ﬂ°°/g,"&#").replace(/ﬂ°/g,"&").replace(/¶ß/g,";"):r}const c=r=>r.includes("#")?r.replace(/#(\w+);/g,(r,c)=>{const s=/^\d+$/.test(c)?`&#${c};`:`&${c};`;return"#"===s[1]||e(s,0)?s:r}):r;export{c as a,r as d};

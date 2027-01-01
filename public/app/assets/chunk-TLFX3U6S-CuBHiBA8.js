@@ -1,0 +1,1 @@
+function t(t,i,e){let d=t,h=t,w=1;if(t.width>i+.01)for(let f of[1,2]){let t=e(f,h);if(!t)break;if(w++,h=t,t.width<d.width&&(d=t),t.width<=i+.01){d=t;break}}return Object.assign(d,{widthFit:{maxWidth:i,width:d.width,attempts:w,status:d.width<=i+.01?"fitted":"exceeded"}})}export{t};

@@ -1,0 +1,1 @@
+import{r}from"./react-vendor-BSQPVrSX.js";import{w as t}from"./markdownAssets-BE2dx8k1.js";function s(s,e){const[o,n]=r.useState(null);return r.useEffect(()=>{if(s)return t(s,e,({src:r,original:t,objectUrl:o})=>{n({address:s,documentPath:e,src:r,original:t,objectUrl:o})});n(null)},[s,e]),o?.address===s&&o?.documentPath===e?o:null}export{s as u};

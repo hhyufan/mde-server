@@ -1,0 +1,1 @@
+function t({x:t,y:e},{x:n,y:o},{x0:r,y0:x,x1:f,y1:i}){let a=0,y=1;for(const[c,s]of[[-n,t-r],[n,f-t],[-o,e-x],[o,i-e]])if(0===c){if(s<0)return}else c<0?a=Math.max(a,s/c):y=Math.min(y,s/c);return a<=y?[a,y]:void 0}export{t as c};
