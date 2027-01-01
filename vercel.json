@@ -2,6 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
   "buildCommand": "rm -rf dist && npm run build",
+  "rewrites": [
+    { "source": "/app/:path*", "destination": "https://hhyufan.github.io/mde-server/app/:path*" }
+  ],
   "git": {
     "deploymentEnabled": {
       "gh-pages": false
