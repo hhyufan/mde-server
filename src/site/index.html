@@ -12,15 +12,15 @@
     <link rel="icon" type="image/png" sizes="512x512" href="/assets/app-icon.png" />
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/assets/app-icon.png" />
-    <link rel="stylesheet" href="/assets/home.css?v=workspace-2" />
-    <link rel="stylesheet" href="/assets/moki-site.css?v=workspace-2" />
+    <link rel="stylesheet" href="/assets/home.css?v=workspace-3" />
+    <link rel="stylesheet" href="/assets/moki-site.css?v=workspace-3" />
     <script>
       // Some bundled editor dependencies read the bare Node global while their
       // modules initialise; the site runs in a browser, so provide the shim.
       window.process = { env: { NODE_ENV: 'production' } };
     </script>
-    <script src="/assets/moki-site.js?v=workspace-2" defer></script>
-    <script src="/assets/home-next.js?v=workspace-2" defer></script>
+    <script src="/assets/moki-site.js?v=workspace-3" defer></script>
+    <script src="/assets/home-next.js?v=workspace-3" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -67,21 +67,7 @@
           </div>
           <small>Windows · macOS · Linux · <a href="https://github.com/hhyufan/mokidown/blob/main/docs/platform-builds.md">Android</a></small>
         </div>
-        <div class="gallery">
-          <a class="gallery-image" href="/app/showcase/editor.webp" target="_blank" rel="noopener">
-            <img width="1600" height="1000" fetchpriority="high" src="/app/showcase/editor.webp" alt="分栏预览"/>
-          </a>
-          <div class="gallery-controls" role="group" aria-label="界面截图">
-            <button type="button" data-image="welcome-light" data-dark="welcome-dark" aria-pressed="false">工作区</button>
-            <button type="button" data-image="editor" data-dark="editor-dark" aria-pressed="true">分栏预览</button>
-            <button type="button" data-image="diagram" aria-pressed="false">图表</button>
-            <button type="button" data-image="search-results" aria-pressed="false">搜索</button>
-            <button type="button" data-image="language-hover" aria-pressed="false">悬停文档</button>
-            <button type="button" data-image="comparison" aria-pressed="false">对比</button>
-            <button type="button" data-image="tree" aria-pressed="false">知识树</button>
-            <button type="button" data-image="plugins" aria-pressed="false">插件</button>
-          </div>
-        </div>
+        <div data-moki-posters></div>
       </section>
       <section id="why-mde" aria-label="编辑功能"><div data-moki-features></div></section>
       <section id="demo" class="shell">

@@ -24,10 +24,9 @@ describe('MokiDown site without cloud storage', () => {
     const home = await get('/').expect(200).expect('Content-Type', /html/);
     expect(home.text).toContain('data-moki-features');
     expect(home.text).toContain('/app/index.html');
-    const gallery = new Set([...home.text.matchAll(/data-(?:image|dark)="([\w-]+)"/g)].map(match => match[1]));
-    expect(gallery.size).toBeGreaterThan(0);
-    for (const name of gallery)
-      await get('/app/showcase/' + name + '.webp').expect(200).expect('Content-Type', /webp/);
+    expect(home.text).toContain('data-moki-posters');
+    expect(home.text).not.toContain('/app/showcase/');
+    await get('/assets/moki-site.js').expect(200).expect('Content-Type', /javascript/);
     await get('/assets/home.css').expect(200).expect('Content-Type', /css/);
     await get('/app').expect(308).expect('Location', '/app/');
     const demo = await get('/app/').expect(200).expect('Content-Type', /html/);

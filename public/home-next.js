@@ -16,15 +16,6 @@
   "与代码编辑器": "and code editor",
   "打开一个文件夹，把笔记和源码放在一起。边写边看排版，在文档里运行代码，再用 Git 对比每一次修改。": "Open a folder of notes and source files. Preview Markdown as you write, run code from a note and review changes with Git.",
   "下载桌面版": "Download",
-  "界面截图": "Screenshots",
-  "工作区": "Workspace",
-  "分栏预览": "Split view",
-  "图表": "Diagrams",
-  "搜索": "Search",
-  "悬停文档": "Hover",
-  "对比": "Diff",
-  "知识树": "Tree",
-  "插件": "Plugins",
   "在浏览器里试写": "Try the editor",
   "在新窗口打开": "Open in a new window",
   "MokiDown 在线编辑器": "MokiDown web editor",
@@ -32,24 +23,6 @@
   "报告问题": "Report an issue",
   "点击「打开示例笔记」，修改表格、任务和流程图。文件访问取决于浏览器授权。运行本地代码、使用 Git 和语言服务需要桌面版。": "Choose “Open sample note” to edit a table, tasks and a diagram. File access depends on browser permissions. Local execution, Git and language servers require the desktop app."
 };
-  var selected = document.querySelector('[data-image][aria-pressed="true"]');
-  /** 以截图原图作为查看入口，分栏与欢迎页随官网主题更换。 */
-  function updateGallery() {
-    var link = document.querySelector('.gallery-image');
-    var image = link.querySelector('img');
-    var name = (root.dataset.theme === 'dark' && selected.dataset.dark) || selected.dataset.image;
-    link.href = image.src = '/app/showcase/' + name + '.webp';
-    image.alt = selected.textContent;
-  }
-  document.querySelectorAll('[data-image]').forEach(function (button) {
-    button.addEventListener('click', function () {
-      selected.setAttribute('aria-pressed','false');
-      selected = button;
-      selected.setAttribute('aria-pressed','true');
-      updateGallery();
-    });
-  });
-  new MutationObserver(updateGallery).observe(root, {attributes:true, attributeFilter:['data-theme']});
   var ZH = {};
   Object.keys(EN).forEach(function (key) {
     ZH[EN[key]] = key;
@@ -65,18 +38,17 @@
     while ((node = walker.nextNode())) {
       var text = node.nodeValue.trim();
       if (!text || !dict[text]) continue;
-      if (node.parentElement && node.parentElement.closest('[data-moki-features]')) continue;
+      if (node.parentElement && node.parentElement.closest('[data-moki-features], [data-moki-posters]')) continue;
       node.nodeValue = node.nodeValue.replace(text, dict[text]);
     }
     document.querySelectorAll('[title], [aria-label], [placeholder]').forEach(function (element) {
-      if (element.closest('[data-moki-features]')) return;
+      if (element.closest('[data-moki-features], [data-moki-posters]')) return;
       ['title', 'aria-label', 'placeholder'].forEach(function (attribute) {
         var value = element.getAttribute(attribute);
         if (value && dict[value]) element.setAttribute(attribute, dict[value]);
       });
     });
     document.title = localeName === 'en' ? 'MokiDown · Local Markdown and code editor' : 'MokiDown · 本地 Markdown 与代码编辑器';
-    updateGallery();
     root.lang = localeName === 'en' ? 'en' : 'zh-CN';
   }
 
@@ -84,9 +56,8 @@
   function setLocale(next) {
     locale = next;
     localStorage.setItem('mokidown-home-locale', next);
-  
 
-  applyLocaleButton();
+    applyLocaleButton();
     translate(next);
     postLocale(next);
     window.dispatchEvent(new CustomEvent('moki:locale', { detail: next }));
