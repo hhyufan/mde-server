@@ -1,4 +1,5 @@
 import { Controller, Get, NotFoundException, Param, Req, Res } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { SiteAssets } from './site-assets';
 
@@ -50,7 +51,8 @@ export class SiteController {
     return this.assets.send(response, 'notes/csharp/' + file);
   }
 
-  /** 补齐演示入口的尾斜杠，按相对路径返回演示文件。 */
+  /** 补齐演示入口尾斜杠并发送静态资源，拆分模块使用独立的冷启动请求配额。 */
+  @Throttle({ default: { limit: 2400, ttl: 60_000 } })
   @Get(['app', 'app/*'])
   demo(@Req() request: Request, @Res() response: Response) {
     if (request.path === '/app') {
